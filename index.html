@@ -26,16 +26,35 @@
 <dialog id="shareDlg" aria-labelledby="shareTitle">
   <div class="dh"><h2 id="shareTitle">Salvar perfil para compartilhar</h2><button class="btn sm" type="button" data-act="close">Fechar</button></div>
   <div class="db share-body">
-    <p class="mut">Ao gerar o link curto, o snapshot (nome, avatar, status, níveis e tópicos personalizados) será enviado ao servidor do Nexus e ficará armazenado por até 90 dias. Qualquer pessoa com o link poderá visualizar o perfil; anotações privadas não são incluídas. Links longos já existentes continuam funcionando.</p>
+    <p class="mut">O link contém nome, avatar, status, níveis e tópicos personalizados. Se este site tiver servidor, o link é curto e fica guardado por 90 dias; sem servidor (como no GitHub Pages), o perfil vai dentro do próprio link, que não expira. Qualquer pessoa com o link pode ver o perfil; anotações privadas não são incluídas.</p>
     <label for="shareUrl">Link do perfil</label>
     <input id="shareUrl" class="share-url" type="text" readonly disabled aria-describedby="shareMsg">
     <div class="row share-actions">
-      <button id="generateShareBtn" class="btn pri" type="button" data-act="generateShare">Gerar link curto</button>
+      <button id="generateShareBtn" class="btn pri" type="button" data-act="generateShare">Gerar link</button>
       <button id="copyShareBtn" class="btn" type="button" data-act="copyShare" disabled>Copiar link</button>
       <button id="nativeShareBtn" class="btn" type="button" data-act="nativeShare" disabled>Compartilhar…</button>
       <button class="btn" type="button" data-act="downloadShare">Baixar perfil JSON</button>
     </div>
-    <p id="shareMsg" class="mut" aria-live="polite">O perfil só será enviado ao gerar o link curto. Você também pode baixar uma cópia JSON.</p>
+    <p id="shareMsg" class="mut" aria-live="polite">Gere um link ou baixe uma cópia JSON.</p>
+  </div>
+</dialog>
+<dialog id="importDlg" aria-labelledby="impTitle">
+  <div class="dh"><h2 id="impTitle">Importar perfil</h2><button class="btn sm" type="button" data-act="close">Fechar</button></div>
+  <div class="db share-body">
+    <div class="row share-actions">
+      <button class="btn pri" type="button" data-act="impPick">Escolher arquivo JSON</button>
+      <input id="impFile" type="file" accept=".json,application/json,text/plain" hidden>
+    </div>
+    <label for="impText">Ou cole um link de perfil (ou o conteúdo do JSON)</label>
+    <textarea id="impText" rows="3" maxlength="300000" placeholder="https://…#share=… ou {&quot;format&quot;:&quot;nexus-profile&quot;…}"></textarea>
+    <div class="row share-actions"><button class="btn" type="button" data-act="impRead">Ler perfil</button></div>
+    <div id="impPrev" class="imp-prev" hidden></div>
+    <div class="row share-actions">
+      <button id="impReplace" class="btn pri" type="button" data-act="impReplace" disabled>Substituir meu perfil</button>
+      <button id="impMerge" class="btn" type="button" data-act="impMerge" disabled>Mesclar com o meu</button>
+    </div>
+    <p class="mut" style="font-size:.8rem;margin:0">Substituir troca nome, avatar e status pelos do arquivo. Mesclar mantém o seu perfil e só acrescenta o que você ainda não mapeou. Suas anotações privadas nunca são alteradas.</p>
+    <p id="impMsg" class="mut" aria-live="polite" style="margin:0;font-size:.85rem"></p>
   </div>
 </dialog>
 <div class="toasts" id="toasts" aria-live="polite"></div>

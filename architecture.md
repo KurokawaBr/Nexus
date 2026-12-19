@@ -18,3 +18,9 @@ O perfil proprietário continua salvo no `localStorage` do navegador; notas priv
 
 ## Execução e publicação
 O Preview usa `server.js` na porta 3000, que serve os arquivos estáticos e a API. A publicação mantém o frontend em `dist` estático e encaminha `/api/*` ao container Node; o fallback estático abre `/s/{codigo}` diretamente. O container aplica a migração idempotente e usa o MySQL gerenciado. Uma rotina diária autorizada remove snapshots vencidos; a API também limpa registros vencidos em acessos/criações. Publicação automática permanece desligada.
+
+## Atualização: link sem servidor e importação de perfil
+- `createShortShareLink` tenta `POST /api/shares` (timeout de 6 s). Se não houver servidor (GitHub Pages, hospedagem estática, preview) ou ele falhar, gera um link compacto `#share=Z…`: o snapshot é empacotado em texto, comprimido com `CompressionStream('deflate-raw')` e codificado em base64url. Esse link não expira e não precisa de backend. Navegadores sem `CompressionStream` usam o formato longo antigo.
+- Links `#share=` antigos (base64 de JSON) continuam abrindo. Links `Z…` inválidos mostram aviso em vez de abrir o perfil local.
+- Importar perfil (`#importDlg`): aceita arquivo JSON do botão "Baixar perfil JSON", conteúdo JSON colado, link `#share=…` ou link/código curto do mesmo site. Opções: substituir o perfil ou mesclar (o seu vence em conflito). Anotações nunca são alteradas. Em um link compartilhado, o botão "Salvar como meu perfil" usa o mesmo fluxo.
+- `startNexus` constrói o catálogo base antes de ler links, para reconhecer tópicos personalizados.

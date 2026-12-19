@@ -269,14 +269,14 @@ function renderPerfil(){
  const brL={lit:'acesa',pulse:'pulsando',almost:'quase'};
 	 $('#v-perfil').innerHTML=`
 	 ${hasDemo()?`<div class="banner row between"><span>Este é um perfil de exemplo. Os dados servem só para mostrar como o atlas funciona.</span><button class="btn sm" data-act="demoClear">Apagar exemplo e começar o meu</button></div>`:''}
-	 ${readOnlyShared?`<div class="banner share-notice row between"><span>${esc(shareLoadError||'Você está vendo um snapshot compartilhado, em modo somente leitura.')}</span><button class="btn sm" data-act="exitShared">Voltar ao meu perfil</button></div>`:''}
+	 ${readOnlyShared?`<div class="banner share-notice row between"><span>${esc(shareLoadError||'Você está vendo um snapshot compartilhado, em modo somente leitura.')}</span><span class="row" style="gap:8px">${shareLoadError?'':'<button class="btn sm pri" data-act="importShared">Salvar como meu perfil</button>'}<button class="btn sm" data-act="exitShared">Voltar ao meu perfil</button></span></div>`:''}
 	 <div class="card hero"><div class="av${UI.pop?' pop':''}">${avatar(p.av,'p')}</div><div class="grid" style="gap:10px;min-width:0">
 	  <div class="eyebrow">Ficha do personagem</div>
 	  ${UI.edit?`<label class="sr" for="pname">Nome</label><input type="text" id="pname" maxlength="30" value="${esc(p.name)}" data-in="name">`:`<h1>${esc(p.name||'Explorador')}</h1>`}
 	  <div class="mut">${esc(titleOf())}</div>
 	  <div><div class="row between mono" style="font-size:.8rem"><span>Nível ${C.level}</span><span>${C.mapped%5} de 5 para o nível ${C.level+1}</span></div><div class="bar" role="progressbar" aria-valuenow="${C.prog}" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso para o próximo nível"><i style="width:${C.prog}%"></i></div></div>
-	  <div class="row">${readOnlyShared?'':`<button class="btn sm" data-act="avatar">Editar avatar</button><button class="btn sm" data-act="editName">${UI.edit?'Concluir':'Editar nome'}</button><button class="btn sm" data-act="tab" data-id="biblioteca">Mapear conhecimentos</button>`}<button class="btn sm pri" data-act="shareStatus">Compartilhar status</button><button class="btn sm" data-act="saveShare">Salvar perfil para compartilhar</button></div>
-	  <span class="mut" style="font-size:.76rem">Links curtos guardam o snapshot compartilhável por até 90 dias; quem tiver o link pode visualizar.</span></div></div>
+	  <div class="row">${readOnlyShared?'':`<button class="btn sm" data-act="avatar">Editar avatar</button><button class="btn sm" data-act="editName">${UI.edit?'Concluir':'Editar nome'}</button><button class="btn sm" data-act="tab" data-id="biblioteca">Mapear conhecimentos</button>`}<button class="btn sm pri" data-act="shareStatus">Compartilhar status</button><button class="btn sm" data-act="saveShare">Salvar perfil para compartilhar</button>${readOnlyShared?'':'<button class="btn sm" data-act="import">Importar perfil</button>'}</div>
+	  <span class="mut" style="font-size:.76rem">Quem tiver o link pode ver seu nome, avatar e status (anotações privadas nunca são enviadas).</span></div></div>
  <div class="grid g3" style="margin:14px 0"><div class="card stat"><span class="mut">XP total</span><b>${C.xp}</b><span class="mut" style="font-size:.8rem">Maestria dos itens + 40 por ponte acesa</span></div>
   <div class="card stat"><span class="mut">Mapeados</span><b>${C.mapped}</b><span class="mut" style="font-size:.8rem">${cnt.known} conheço · ${cnt.learning} desenvolvendo · ${cnt.goal} quero</span></div>
   <div class="card stat"><span class="mut">Pontes acesas</span><b>${C.lit}<small class="mut"> / ${tot}</small></b><span class="mut" style="font-size:.8rem">Profundidade somada: ${C.depth}</span></div></div>
@@ -592,8 +592,14 @@ function decodeSharedSnapshot(data){
  const records={};if(data.records&&typeof data.records==='object')Object.entries(data.records).slice(0,2000).forEach(([id,r])=>{if(/^[a-z0-9/-]+$/.test(id)&&r&&['known','learning','goal'].includes(r.s))records[id]={s:r.s,l:num(r.l,1,5,1)}});
  return {v:2,profile:{name,av},rec:records,custom,notes:{},dis:[],seen:[],recent:[]};
 }
-function readSharedState(){
- const match=location.hash.match(/^#share=([A-Za-z0-9_-]+)$/);if(!match||match[1].length>250000)return null;
+async function readSharedState(){
+ const match=location.hash.match(/^#share=([A-Za-z0-9_-]+)$/);if(!match)return null;
+ return parseShareToken(match[1]);
+}
+async function parseShareToken(token){
+ if(!token||token.length>250000)return null;
+ if(token[0]==='Z'){try{return decodeSharedSnapshot(unpackSnapshot(await unzipB64(token.slice(1))))}catch(e){return null}}
+ const match=[null,token];
  try{let raw=match[1].replace(/-/g,'+').replace(/_/g,'/');raw+='='.repeat((4-raw.length%4)%4);const binary=atob(raw),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return decodeSharedSnapshot(JSON.parse(new TextDecoder().decode(bytes)))}catch(e){return null}
 }
 function unavailableSharedState(message){
@@ -601,7 +607,8 @@ function unavailableSharedState(message){
  return {v:2,profile:{name:'Link indisponível',av:{...AVD}},rec:{},custom:[],notes:{},dis:[],seen:[],recent:[]};
 }
 async function loadSharedState(){
- const legacy=readSharedState();if(legacy)return legacy;
+ const legacy=await readSharedState();if(legacy)return legacy;
+ if(/^#share=/.test(location.hash))return unavailableSharedState('Este link de perfil está incompleto ou inválido. Peça um novo link.');
  if(!location.pathname.startsWith('/s/'))return null;
  const match=location.pathname.match(/^\/s\/([A-Za-z0-9_-]{16})\/?$/);
  if(!match)return unavailableSharedState('Este link curto é inválido. Crie um novo link pelo perfil.');
@@ -613,12 +620,51 @@ async function loadSharedState(){
   return shared||unavailableSharedState('O snapshot deste link está inválido.');
  }catch(e){return unavailableSharedState('Não foi possível carregar o perfil compartilhado. Verifique a conexão e tente novamente.')}
 }
-async function createShortShareLink(data){
- const response=await fetch('/api/shares',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
- const body=await response.json().catch(()=>null);
- if(!response.ok||!body||!/^[A-Za-z0-9_-]{16}$/.test(body.code))throw new Error('short_link_create_failed');
- return new URL(`/s/${body.code}`,location.origin).href;
+let shortApiDown=false;
+const OUTF=['astronaut','botanist','alchemist','cyber'],ACCS=['none','glasses','phones','antenna','laurel'],AURS=['none','cyan','mint','magenta','amber'],STL={k:'known',l:'learning',g:'goal'};
+function b64u(bytes){let b='';for(let i=0;i<bytes.length;i+=0x8000)b+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function zipB64(text){const out=new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));return b64u(new Uint8Array(await new Response(out).arrayBuffer()))}
+async function unzipB64(tok){
+ let raw=tok.replace(/-/g,'+').replace(/_/g,'/');raw+='='.repeat((4-raw.length%4)%4);
+ const bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0)),rd=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),parts=[];let n=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;n+=value.length;if(n>400000){rd.cancel();throw new Error('too_big')}parts.push(value)}
+ return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
 }
+function sugName(id){const i=id.lastIndexOf('/'),par=ITEMS[id.slice(0,i)];if(!par||par.k!=='area'||!SUG[par.n])return null;const seg=id.slice(i+1);return SUG[par.n].split('|').find(n=>slug(n)===seg)||null}
+function packSnapshot(d){
+ const g={},extra=[],av=d.profile.av;
+ Object.entries(d.records).forEach(([k,v])=>{const i=k.lastIndexOf('/'),a=k.slice(0,i),sl=v.s[0]+v.l;((g[a]=g[a]||{})[sl]=g[a][sl]||[]).push(k.slice(i+1))});
+ d.custom.forEach(c=>{if(sugName(c.id)!==c.n)extra.push('@'+c.id+'='+c.n.replace(/[\n\r]/g,' '))});
+ const head=['1',String(d.profile.name).replace(/[\t\n\r]/g,' '),av.skin,av.hair,av.hc,av.eyes,OUTF.indexOf(av.outfit),ACCS.indexOf(av.acc),AURS.indexOf(av.aura)].join('\t');
+ return [head,...Object.entries(g).map(([a,m])=>a+'|'+Object.entries(m).map(([sl,ls])=>sl+'='+ls.join(',')).join(';')),...extra].join('\n');
+}
+function unpackSnapshot(text){
+ const lines=text.split('\n'),h=lines[0].split('\t');if(h[0]!=='1')return null;
+ const records={},extras={};
+ lines.slice(1).forEach(ln=>{if(!ln)return;
+  if(ln[0]==='@'){const j=ln.indexOf('=');if(j>1)extras[ln.slice(1,j)]=ln.slice(j+1);return}
+  const p=ln.indexOf('|');if(p<1)return;const a=ln.slice(0,p);
+  ln.slice(p+1).split(';').forEach(grp=>{const e=grp.indexOf('='),sl=grp.slice(0,e),s=STL[sl[0]],l=+sl.slice(1);if(!s||!(l>=1&&l<=5))return;grp.slice(e+1).split(',').forEach(seg=>{if(seg)records[a+'/'+seg]={s,l}})});
+ });
+ const custom=[];
+ Object.keys(records).forEach(id=>{const it=ITEMS[id];if(it&&!it.custom)return;const i=id.lastIndexOf('/'),name=extras[id]||sugName(id)||id.slice(i+1).replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());custom.push({id,par:id.slice(0,i),n:name.slice(0,50)})});
+ return {version:1,profile:{name:h[1],av:{skin:+h[2],hair:+h[3],hc:+h[4],eyes:+h[5],outfit:OUTF[+h[6]],acc:ACCS[+h[7]],aura:AURS[+h[8]]}},records,custom};
+}
+async function createShortShareLink(data){
+ if(!shortApiDown){
+  try{
+   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);
+   const response=await fetch('/api/shares',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),signal:ctl.signal});clearTimeout(timer);
+   const body=await response.json().catch(()=>null);
+   if(response.ok&&body&&/^[A-Za-z0-9_-]{16}$/.test(body.code))return {url:new URL(`/s/${body.code}`,location.origin).href,kind:'short'};
+   if(response.status!==400&&response.status!==413)shortApiDown=true;
+  }catch(e){shortApiDown=true}
+ }
+ const base=location.pathname.startsWith('/s/')?location.origin+'/':location.href.split('#')[0];
+ if(typeof CompressionStream==='function')return {url:base+'#share=Z'+await zipB64(packSnapshot(data)),kind:'static'};
+ return {url:base+'#share='+base64UrlEncode(JSON.stringify(data)),kind:'static'};
+}
+const shareNote=kind=>kind==='short'?'O link expira em 90 dias.':'O perfil vai dentro do link, que não expira.';
 async function copyShareText(text){
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}}catch(e){}
  const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok;
@@ -629,19 +675,19 @@ function profileStatusText(){
 }
 async function shareStatus(){
  if(readOnlyShared&&shareLoadError){toast('Este link não está disponível para compartilhar.');return}
- const data=shareSnapshot(),text=profileStatusText();toast('Gerando link curto…');
+ const data=shareSnapshot(),text=profileStatusText();toast('Gerando link…');
  try{
-  const url=await createShortShareLink(data);lastShareArtifact={data,token:'',url};
-  if(navigator.share){try{await navigator.share({title:`Perfil Nexus de ${state.profile.name||'Explorador'}`,text,url});toast('Status compartilhado. O link expira em 90 dias.');return}catch(e){if(e&&e.name==='AbortError')return}}
-  const ok=await copyShareText(`${text}\n${url}`);toast(ok?'Resumo e link curto copiados. O link expira em 90 dias.':'Link curto criado; não foi possível copiar automaticamente.');
- }catch(e){toast('Não foi possível gerar o link curto. Tente novamente mais tarde.')}
+  const {url,kind}=await createShortShareLink(data);lastShareArtifact={data,token:'',url};
+  if(navigator.share){try{await navigator.share({title:`Perfil Nexus de ${state.profile.name||'Explorador'}`,text,url});toast('Status compartilhado. '+shareNote(kind));return}catch(e){if(e&&e.name==='AbortError')return}}
+  const ok=await copyShareText(`${text}\n${url}`);toast(ok?'Resumo e link copiados. '+shareNote(kind):'Link criado; não foi possível copiar automaticamente. Use "Salvar perfil para compartilhar".');
+ }catch(e){toast('Não foi possível gerar o link. Use "Salvar perfil para compartilhar" para baixar o JSON.')}
 }
 function openShareDialog(){
  lastShareArtifact=null;
  const field=$('#shareUrl'),msg=$('#shareMsg'),copy=$('#copyShareBtn'),native=$('#nativeShareBtn'),generate=$('#generateShareBtn');
  if(field){field.value='';field.disabled=true}if(copy)copy.disabled=true;if(native)native.disabled=true;
- if(generate){generate.disabled=false;generate.textContent='Gerar link curto'}
- if(msg)msg.textContent='O perfil só será enviado ao gerar o link curto. Você também pode baixar uma cópia JSON.';
+ if(generate){generate.disabled=false;generate.textContent='Gerar link'}
+ if(msg)msg.textContent='Gere um link para enviar a quem quiser ou baixe uma cópia JSON. Quem tiver o JSON pode importá-lo pelo botão "Importar perfil".';
  const dlg=$('#shareDlg');if(dlg&&!dlg.open)dlg.showModal();
 }
 async function generateShareLink(){
@@ -650,20 +696,20 @@ async function generateShareLink(){
  if(button)button.disabled=true;if(msg)msg.textContent='Gerando link seguro…';
  const data=shareSnapshot();
  try{
-  const url=await createShortShareLink(data);lastShareArtifact={data,token:'',url};
+  const {url,kind}=await createShortShareLink(data);lastShareArtifact={data,token:'',url};
   if(field){field.value=url;field.disabled=false}if(copy)copy.disabled=false;if(native)native.disabled=false;
-  if(button)button.textContent='Link gerado';
-  const ok=await copyShareText(url);if(msg)msg.textContent=ok?'Link curto copiado. Ele expira após 90 dias.':'Link curto gerado. Ele expira após 90 dias; copie-o no campo.';
- }catch(e){if(msg)msg.textContent='Não foi possível gerar o link. Verifique sua conexão e tente novamente.';if(button)button.disabled=false}
+  if(button){button.textContent='Link gerado';button.disabled=false}
+  const ok=await copyShareText(url);if(msg)msg.textContent=(ok?'Link copiado. ':'Link gerado; copie-o no campo. ')+shareNote(kind);
+ }catch(e){if(msg)msg.textContent='Não foi possível gerar o link. Baixe o perfil JSON e envie o arquivo.';if(button)button.disabled=false}
 }
 async function copyShareLink(){
  const field=$('#shareUrl'),url=(field&&field.value)||(lastShareArtifact&&lastShareArtifact.url);
- if(!url){const msg=$('#shareMsg');if(msg)msg.textContent='Gere um link curto antes de copiá-lo.';return}
+ if(!url){const msg=$('#shareMsg');if(msg)msg.textContent='Gere um link antes de copiá-lo.';return}
  const ok=await copyShareText(url);const msg=$('#shareMsg');if(msg)msg.textContent=ok?'Link copiado para a área de transferência.':'Não foi possível copiar automaticamente. Selecione e copie o link.';
 }
 async function nativeShareProfile(){
  const artifact=lastShareArtifact;
- if(!artifact){const msg=$('#shareMsg');if(msg)msg.textContent='Gere um link curto antes de compartilhar.';return}
+ if(!artifact){const msg=$('#shareMsg');if(msg)msg.textContent='Gere um link antes de compartilhar.';return}
  if(navigator.share){try{await navigator.share({title:`Perfil Nexus de ${state.profile.name||'Explorador'}`,text:'Veja meu perfil e meus status no Nexus.',url:artifact.url});return}catch(e){if(e&&e.name==='AbortError')return}}
  await copyShareLink();
 }
@@ -673,6 +719,62 @@ function downloadShareProfile(){
  const blob=new Blob([JSON.stringify(file,null,2)],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download=`nexus-perfil-${slug(state.profile.name||'explorador')||'explorador'}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
  const msg=$('#shareMsg');if(msg)msg.textContent='Cópia JSON baixada.';
+}
+
+/* ===== Importar perfil ===== */
+let IMP=null;
+async function impParse(text){
+ text=String(text||'').trim();if(!text)throw new Error('Cole um link, um código ou escolha um arquivo JSON.');
+ if(text[0]==='{'){
+  const o=JSON.parse(text);if(o.format&&o.format!=='nexus-profile')throw new Error('Este arquivo não é um perfil do Nexus.');
+  const s=decodeSharedSnapshot(o);if(!s)throw new Error('Perfil inválido.');return s;
+ }
+ const h=text.match(/#share=([A-Za-z0-9_-]+)/);
+ if(h){const s=await parseShareToken(h[1]);if(!s)throw new Error('Link inválido ou incompleto.');return s}
+ const c=text.match(/\/s\/([A-Za-z0-9_-]{16})(?![A-Za-z0-9_-])/)||text.match(/^([A-Za-z0-9_-]{16})$/);
+ if(c){
+  if(/^https?:/i.test(text)&&new URL(text).origin!==location.origin)throw new Error('Links curtos só podem ser importados no site que os criou. Abra o link e use "Salvar como meu perfil".');
+  const r=await fetch(`/api/shares/${c[1]}`,{cache:'no-store'});
+  if(r.status===404)throw new Error('Este link expirou ou não existe.');
+  if(!r.ok)throw new Error('Não foi possível consultar o link curto agora.');
+  const s=decodeSharedSnapshot((await r.json()).snapshot);if(!s)throw new Error('Perfil inválido.');return s;
+ }
+ throw new Error('Não reconheci esse conteúdo. Use o JSON baixado ou um link de perfil do Nexus.');
+}
+function impShow(){
+ const box=$('#impPrev'),r=$('#impReplace'),m=$('#impMerge');
+ if(!IMP){box.hidden=true;r.disabled=m.disabled=true;return}
+ const c={known:0,learning:0,goal:0};Object.values(IMP.rec).forEach(x=>{if(c[x.s]!=null)c[x.s]++});
+ box.hidden=false;box.innerHTML=`<b>${esc(IMP.profile.name)}</b><span class="mut">${c.known} já conheço · ${c.learning} desenvolvendo · ${c.goal} quero aprender · ${IMP.custom.length} tópicos próprios</span>`;
+ r.disabled=m.disabled=false;
+}
+function openImport(pre){
+ IMP=pre||null;const d=$('#importDlg');$('#impText').value='';$('#impMsg').textContent=pre?'Escolha como guardar este perfil.':'Escolha o arquivo JSON baixado ou cole um link de perfil.';
+ impShow();if(!d.open)d.showModal();
+}
+async function impLoad(text){
+ const msg=$('#impMsg');IMP=null;impShow();msg.textContent='Lendo…';
+ try{IMP=await impParse(text);impShow();msg.textContent='Perfil lido. Escolha como importar.'}
+ catch(e){msg.textContent=e&&e.message?e.message:'Não foi possível ler o perfil.'}
+}
+function applyImport(mode){
+ if(!IMP)return;
+ const snap=IMP,local=readOnlyShared?(load()||defState()):state;
+ const mine=Object.fromEntries(Object.entries(local.rec||{}).filter(([k,x])=>!x.demo));
+ let profile,rec,custom;
+ if(mode==='replace'){profile={name:snap.profile.name,av:{...snap.profile.av}};rec={...snap.rec};custom=[...snap.custom]}
+ else{
+  profile=local.profile;rec={...snap.rec,...mine};custom=[...(local.custom||[])];
+  const ids=new Set(custom.map(c=>c.id));snap.custom.forEach(c=>{if(!ids.has(c.id))custom.push(c)});
+ }
+ const next={...local,profile,rec,custom};
+ if(readOnlyShared){
+  try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){toast('Este navegador não permitiu salvar o perfil.');return}
+  location.href=(location.pathname.startsWith('/s/')?'/':location.href.split('#')[0])+'#perfil';location.reload();return;
+ }
+ build(next.custom);Object.keys(next.rec).forEach(id=>{if(!ITEMS[id])delete next.rec[id]});
+ state=next;C=calc();state.seen=ACH.filter(a=>a[3](C)).map(a=>a[0]);
+ $('#importDlg').close();toast(mode==='replace'?'Perfil importado. Ele substituiu o seu.':'Perfil mesclado com o seu.');commit();
 }
 
 /* ===== Navegação e eventos ===== */
@@ -687,9 +789,9 @@ function render(){
 document.addEventListener('click',e=>{
  if(e.target.tagName==='DIALOG'){e.target.close();return}
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,v=b.dataset.v;
-  if(readOnlyShared&&!['tab','sort','libf','togDom','togArea','open','bridge','libTo','mapTo','mode','up','fitmap','zoom','crumb','cmd','cmdgo','shareStatus','saveShare','generateShare','copyShare','nativeShare','downloadShare','exitShared','close'].includes(a)){toast('Este snapshot é somente leitura.');return}
+  if(readOnlyShared&&!['tab','sort','libf','togDom','togArea','open','bridge','libTo','mapTo','mode','up','fitmap','zoom','crumb','cmd','cmdgo','shareStatus','saveShare','generateShare','copyShare','nativeShare','downloadShare','exitShared','close','importShared','import','impPick','impRead','impReplace','impMerge'].includes(a)){toast('Este snapshot é somente leitura.');return}
  switch(a){
-  case'tab':go(id);break;case'open':openItem(id);break;case'close':b.closest('dialog').close();break;case'cmd':openCmd();break;case'avatar':openAv();break;case'shareStatus':shareStatus();break;case'saveShare':openShareDialog();break;case'generateShare':generateShareLink();break;case'copyShare':copyShareLink();break;case'nativeShare':nativeShareProfile();break;case'downloadShare':downloadShareProfile();break;case'exitShared':location.href=(location.pathname.startsWith('/s/')?'/':location.href.split('#')[0])+'#perfil';location.reload();break;
+  case'tab':go(id);break;case'open':openItem(id);break;case'close':b.closest('dialog').close();break;case'cmd':openCmd();break;case'avatar':openAv();break;case'shareStatus':shareStatus();break;case'saveShare':openShareDialog();break;case'generateShare':generateShareLink();break;case'copyShare':copyShareLink();break;case'nativeShare':nativeShareProfile();break;case'downloadShare':downloadShareProfile();break;case'import':openImport();break;case'importShared':openImport(state);break;case'impPick':$('#impFile').click();break;case'impRead':impLoad($('#impText').value);break;case'impReplace':applyImport('replace');break;case'impMerge':applyImport('merge');break;case'exitShared':location.href=(location.pathname.startsWith('/s/')?'/':location.href.split('#')[0])+'#perfil';location.reload();break;
   case'sort':UI.sort=id;render();break;
   case'editName':UI.edit=!UI.edit;render();if(UI.edit){const i=$('#pname');i&&i.focus()}break;
   case'demoClear':for(const k in state.rec)if(state.rec[k].demo)delete state.rec[k];C=calc();state.seen=ACH.filter(x=>x[3](C)).map(x=>x[0]);commit();toast('Exemplo apagado. Agora o atlas é seu.');break;
@@ -721,7 +823,9 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.in
  else if(k==='note'){clearTimeout(noteT);noteT=setTimeout(()=>{if(UI.cur){state.notes[UI.cur]=t.value;save()}},300)}
  else if(k==='cmd'){CM.i=0;cmdList(t.value)}
  else if(k==='dq'){DISC.q=t.value;discList()}});
-document.addEventListener('change',e=>{const t=e.target,k=t.dataset&&t.dataset.in;if(!k)return;
+document.addEventListener('change',e=>{
+ if(e.target.id==='impFile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>600000){IMP=null;impShow();$('#impMsg').textContent='Arquivo grande demais para ser um perfil do Nexus.';return}f.text().then(impLoad).catch(()=>{$('#impMsg').textContent='Não foi possível ler o arquivo.'});return}
+ const t=e.target,k=t.dataset&&t.dataset.in;if(!k)return;
  if(k==='min'){LIB.min=+t.value;render()}
  else if(k==='dscope'){DISC.aid=t.value;DISC.q='';const q=$('#dq');if(q)q.value='';discList()}
  else if(k==='das')DISC.as=t.value;
@@ -743,6 +847,7 @@ $('#dlg').addEventListener('close',()=>{UI.cur=null;UI.bridge=null});
 
 /* ===== Início ===== */
 async function startNexus(){
+build([]);
 const sharedState=await loadSharedState();readOnlyShared=!!sharedState;const saved=sharedState||load();
 const safeCustom=(saved&&Array.isArray(saved.custom)?saved.custom:[]).filter(c=>c&&typeof c.par==='string'&&typeof c.n==='string'&&c.id===c.par+'/'+slug(c.n));
 build(safeCustom);
