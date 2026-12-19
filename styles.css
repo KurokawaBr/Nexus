@@ -94,11 +94,16 @@ dialog::backdrop{background:rgba(3,6,12,.8)}
 .cmdr{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:8px;width:100%;background:none;border:0;text-align:left}.cmdr[aria-selected=true]{background:rgba(76,230,255,.14)}
 .chk{display:flex;gap:10px;align-items:center;padding:8px 2px;border-top:1px solid var(--line);cursor:pointer}.chk:first-child{border-top:0}.chk input{width:20px;height:20px;accent-color:#4ce6ff;flex:none}
 #dlist{max-height:38dvh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:0 10px}
-.av-bob{animation:bob 3.4s ease-in-out infinite;transform-origin:60px 130px}
-.av-eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
-.av-aura{animation:pulse 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.av-bob,.av-head,.av-arm,.av-eyes,.av-aura{will-change:transform}
+.av-bob{animation:bob 4.2s cubic-bezier(.45,0,.55,1) infinite;transform-origin:60px 130px}
+.av-head{animation:headsway 6.4s cubic-bezier(.45,0,.55,1) infinite;transform-origin:60px 90px}
+.av-arm{animation:armsway 4.2s cubic-bezier(.45,0,.55,1) infinite}
+.av-arm-l{transform-origin:38px 90px}
+.av-arm-r{transform-origin:82px 90px;animation-direction:reverse}
+.av-eyes{transform-box:fill-box;transform-origin:center;animation:blink 6s cubic-bezier(.4,0,.6,1) infinite}
+.av-aura{animation:pulse 3.6s cubic-bezier(.45,0,.55,1) infinite;transform-box:fill-box;transform-origin:center}
 .pop{animation:pop .9s ease-out}
-@keyframes fade{from{opacity:0}}@keyframes bob{50%{transform:translateY(-3px)}}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes fade{from{opacity:0}}@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.012,.994)}}@keyframes headsway{0%,100%{transform:rotate(-1.2deg) translateY(0)}50%{transform:rotate(1.2deg) translateY(-.6px)}}@keyframes armsway{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-2deg)}}@keyframes blink{0%,92%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.12)}97%{transform:scaleY(1)}}
 @keyframes pulse{50%{opacity:.55;transform:scale(1.06)}}@keyframes dash{to{stroke-dashoffset:-24}}
 @keyframes enter{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}@keyframes pop{30%{transform:scale(1.18) rotate(-3deg)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -116,3 +121,5 @@ dialog::backdrop{background:rgba(3,6,12,.8)}
 .imp-prev{display:grid;gap:2px;border:1px solid var(--line2);background:rgba(76,230,255,.07);border-radius:10px;padding:10px 12px}
 .imp-prev[hidden]{display:none}
 #impMsg{min-height:1.2em}
+
+.qopt{text-align:left;white-space:normal;justify-content:flex-start}.qopt.qok{border-color:#55f3c8;background:rgba(85,243,200,.14)}.qopt.qno{border-color:#ff6b81;background:rgba(255,107,129,.14)}.qopt:disabled{opacity:1}
