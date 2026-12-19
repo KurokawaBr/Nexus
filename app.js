@@ -593,12 +593,23 @@ function decodeSharedSnapshot(data){
  return {v:2,profile:{name,av},rec:records,custom,notes:{},dis:[],seen:[],recent:[]};
 }
 async function readSharedState(){
- const match=location.hash.match(/^#share=([A-Za-z0-9_-]+)$/);if(!match)return null;
+ const match=location.hash.match(/^#share=([A-Za-z0-9_.-]+)$/);if(!match)return null;
  return parseShareToken(match[1]);
 }
+let shareErr='';
+async function fetchAliasSnapshot(alias){
+ try{
+  const r=await fetch(`/api/aliases/${alias}`,{cache:'no-store'});
+  if(r.status===404){shareErr='Este perfil não existe ou o link expirou.';return null}
+  if(!r.ok){shareErr='Não foi possível carregar o perfil agora. Tente de novo em instantes.';return null}
+  const s=decodeSharedSnapshot((await r.json()).snapshot);if(!s)shareErr='O perfil deste link está inválido.';return s;
+ }catch(e){shareErr='Não foi possível carregar o perfil. Verifique a conexão e tente de novo.';return null}
+}
 async function parseShareToken(token){
+ shareErr='';
  if(!token||token.length>250000)return null;
- if(token[0]==='Z'){try{return decodeSharedSnapshot(unpackSnapshot(await unzipB64(token.slice(1))))}catch(e){return null}}
+ if(token.length<=40&&/^[A-Za-z0-9-]+$/.test(token))return fetchAliasSnapshot(token);
+ if(token[0]==='Z'){try{return decodeSharedSnapshot(unpackSnapshot(await unzipB64(token.slice(token[1]==='.'?2:1))))}catch(e){return null}}
  const match=[null,token];
  try{let raw=match[1].replace(/-/g,'+').replace(/_/g,'/');raw+='='.repeat((4-raw.length%4)%4);const binary=atob(raw),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return decodeSharedSnapshot(JSON.parse(new TextDecoder().decode(bytes)))}catch(e){return null}
 }
@@ -608,7 +619,7 @@ function unavailableSharedState(message){
 }
 async function loadSharedState(){
  const legacy=await readSharedState();if(legacy)return legacy;
- if(/^#share=/.test(location.hash))return unavailableSharedState('Este link de perfil está incompleto ou inválido. Peça um novo link.');
+ if(/^#share=/.test(location.hash))return unavailableSharedState(shareErr||'Este link de perfil está incompleto ou inválido. Peça um novo link.');
  if(!location.pathname.startsWith('/s/'))return null;
  const match=location.pathname.match(/^\/s\/([A-Za-z0-9_-]{16})\/?$/);
  if(!match)return unavailableSharedState('Este link curto é inválido. Crie um novo link pelo perfil.');
@@ -621,6 +632,12 @@ async function loadSharedState(){
  }catch(e){return unavailableSharedState('Não foi possível carregar o perfil compartilhado. Verifique a conexão e tente novamente.')}
 }
 let shortApiDown=false;
+const IDKEY='nexus-share-id';
+function shareIdentity(){
+ try{const o=JSON.parse(localStorage.getItem(IDKEY));if(o&&typeof o.owner==='string'&&/^[A-Za-z0-9_-]{20,80}$/.test(o.owner))return {owner:o.owner,alias:typeof o.alias==='string'?o.alias:''}}catch(e){}
+ const owner=b64u(crypto.getRandomValues(new Uint8Array(24)));saveShareIdentity({owner,alias:''});return {owner,alias:''};
+}
+function saveShareIdentity(o){try{localStorage.setItem(IDKEY,JSON.stringify(o))}catch(e){}}
 const OUTF=['astronaut','botanist','alchemist','cyber'],ACCS=['none','glasses','phones','antenna','laurel'],AURS=['none','cyan','mint','magenta','amber'],STL={k:'known',l:'learning',g:'goal'};
 function b64u(bytes){let b='';for(let i=0;i<bytes.length;i+=0x8000)b+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 async function zipB64(text){const out=new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'));return b64u(new Uint8Array(await new Response(out).arrayBuffer()))}
@@ -654,17 +671,21 @@ async function createShortShareLink(data){
  if(!shortApiDown){
   try{
    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6000);
-   const response=await fetch('/api/shares',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),signal:ctl.signal});clearTimeout(timer);
+   const id=shareIdentity();
+   const response=await fetch('/api/aliases',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({snapshot:data,alias:id.alias,owner:id.owner}),signal:ctl.signal});clearTimeout(timer);
    const body=await response.json().catch(()=>null);
-   if(response.ok&&body&&/^[A-Za-z0-9_-]{16}$/.test(body.code))return {url:new URL(`/s/${body.code}`,location.origin).href,kind:'short'};
-   if(response.status!==400&&response.status!==413)shortApiDown=true;
+   if(response.ok&&body&&/^[A-Za-z0-9-]{2,36}$/.test(body.alias)){
+    saveShareIdentity({owner:id.owner,alias:body.alias});
+    return {url:(location.pathname.startsWith('/s/')?location.origin+'/':location.origin+location.pathname)+'#share='+body.alias,kind:'short'};
+   }
+   if(response.status!==400&&response.status!==413&&response.status!==429)shortApiDown=true;
   }catch(e){shortApiDown=true}
  }
  const base=location.pathname.startsWith('/s/')?location.origin+'/':location.href.split('#')[0];
- if(typeof CompressionStream==='function')return {url:base+'#share=Z'+await zipB64(packSnapshot(data)),kind:'static'};
+ if(typeof CompressionStream==='function')return {url:base+'#share=Z.'+await zipB64(packSnapshot(data)),kind:'static'};
  return {url:base+'#share='+base64UrlEncode(JSON.stringify(data)),kind:'static'};
 }
-const shareNote=kind=>kind==='short'?'O link expira em 90 dias.':'O perfil vai dentro do link, que não expira.';
+const shareNote=kind=>kind==='short'?'O link dura 90 dias desde o último uso e é atualizado quando você compartilha de novo.':'O perfil vai dentro do link, que não expira.';
 async function copyShareText(text){
  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}}catch(e){}
  const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();return ok;
@@ -729,8 +750,14 @@ async function impParse(text){
   const o=JSON.parse(text);if(o.format&&o.format!=='nexus-profile')throw new Error('Este arquivo não é um perfil do Nexus.');
   const s=decodeSharedSnapshot(o);if(!s)throw new Error('Perfil inválido.');return s;
  }
- const h=text.match(/#share=([A-Za-z0-9_-]+)/);
- if(h){const s=await parseShareToken(h[1]);if(!s)throw new Error('Link inválido ou incompleto.');return s}
+ const h=text.match(/#share=([A-Za-z0-9_.-]+)/);
+ if(h){
+  if(h[1].length<=40&&/^[A-Za-z0-9-]+$/.test(h[1])){
+   let origin='';try{origin=new URL(text.split(/\s/).find(w=>/^https?:/i.test(w))||'').origin}catch(e){}
+   if(origin&&origin!==location.origin)throw new Error('Este link pertence a outro site. Abra-o lá e use "Salvar como meu perfil".');
+  }
+  const s=await parseShareToken(h[1]);if(!s)throw new Error(shareErr||'Link inválido ou incompleto.');return s;
+ }
  const c=text.match(/\/s\/([A-Za-z0-9_-]{16})(?![A-Za-z0-9_-])/)||text.match(/^([A-Za-z0-9_-]{16})$/);
  if(c){
   if(/^https?:/i.test(text)&&new URL(text).origin!==location.origin)throw new Error('Links curtos só podem ser importados no site que os criou. Abra o link e use "Salvar como meu perfil".');

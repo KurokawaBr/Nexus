@@ -24,3 +24,10 @@ O Preview usa `server.js` na porta 3000, que serve os arquivos estáticos e a AP
 - Links `#share=` antigos (base64 de JSON) continuam abrindo. Links `Z…` inválidos mostram aviso em vez de abrir o perfil local.
 - Importar perfil (`#importDlg`): aceita arquivo JSON do botão "Baixar perfil JSON", conteúdo JSON colado, link `#share=…` ou link/código curto do mesmo site. Opções: substituir o perfil ou mesclar (o seu vence em conflito). Anotações nunca são alteradas. Em um link compartilhado, o botão "Salvar como meu perfil" usa o mesmo fluxo.
 - `startNexus` constrói o catálogo base antes de ler links, para reconhecer tópicos personalizados.
+
+## Atualização: links com o nome (`/#share=Douglas-B`)
+- `POST /api/aliases` cria ou atualiza o link a partir do nome do perfil ("Douglas B." vira `Douglas-B`); `GET /api/aliases/:alias` devolve o snapshot. A tabela `profile_aliases` vem de `migrations/002_profile_aliases.sql`, e `lib/migrate.cjs` agora aplica todas as migrações em ordem.
+- Cada navegador gera um segredo de dono (`nexus-share-id` no localStorage); o servidor guarda só o hash. Quem tem o segredo atualiza o mesmo link; outra pessoa com o mesmo nome recebe `Douglas-B-xxxx`. Ninguém sobrescreve o perfil de outro.
+- Validade de 90 dias, renovada a cada leitura ou atualização. A criação tem limite de 40 pedidos por hora por IP.
+- Sem servidor (ou se a API falhar), o botão cai para o link compactado `#share=Z.…`. Os links aleatórios `/s/código` antigos continuam funcionando.
+- Atenção: o nome vira o endereço, então qualquer pessoa que adivinhe `#share=Douglas-B` vê o perfil (nome, avatar, status). Anotações privadas nunca são enviadas.

@@ -7,7 +7,7 @@ const { TextDecoder, TextEncoder } = require('node:util');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
 function extract(name) {
-  const match = source.match(new RegExp(`function ${name}\\([^)]*\\)\\{[\\s\\S]*?\\n\\}`));
+  const match = source.match(new RegExp(`(?:async )?function ${name}\\([^)]*\\)\\{[\\s\\S]*?\\n\\}`));
   assert.ok(match, `Could not find ${name} in app.js`);
   return match[0];
 }
@@ -17,16 +17,16 @@ function createHarness(hash = '', overrides = {}) {
     AVD: { skin: 1, hair: 0, hc: 0, eyes: 0, outfit: 'astronaut', acc: 'none', aura: 'none' },
     slug: s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
     TextEncoder, TextDecoder, Uint8Array, Object, Array, Number, JSON, Set, String, Math,
-    atob, btoa, ...overrides,
+    atob, btoa, ITEMS: {}, SUG: {}, OUTF: [], ACCS: [], AURS: [], STL: {}, Promise, ...overrides,
   };
   vm.createContext(sandbox);
-  const names = ['base64UrlEncode', 'decodeSharedSnapshot', 'readSharedState'];
+  const names = ['base64UrlEncode', 'decodeSharedSnapshot', 'readSharedState', 'parseShareToken', 'fetchAliasSnapshot', 'unzipB64', 'unpackSnapshot', 'sugName'];
   if (overrides.state) names.unshift('shareSnapshot', 'makeShareArtifact');
   vm.runInContext(`${names.map(extract).join('\n')}\nthis.api={${names.join(',')}};`, sandbox);
   return { api: sandbox.api, sandbox };
 }
 
-test('base64url uses only URL-safe characters and round-trips UTF-8', () => {
+test('base64url uses only URL-safe characters and round-trips UTF-8', async () => {
   const { api } = createHarness();
   const input = JSON.stringify({ name: 'Kurokawa — ciência & RPG 🚀' });
   const encoded = api.base64UrlEncode(input);
@@ -37,7 +37,7 @@ test('base64url uses only URL-safe characters and round-trips UTF-8', () => {
   assert.equal(typeof decoder.readSharedState, 'function');
 });
 
-test('share artifact captures statuses, omits private notes and reopens as a read-only profile', () => {
+test('share artifact captures statuses, omits private notes and reopens as a read-only profile', async () => {
   const state = {
     profile: { name: 'Kurokawa 🚀', av: { skin: 3, hair: 2, hc: 4, eyes: 1, outfit: 'cyber', acc: 'glasses', aura: 'cyan' } },
     rec: {
@@ -56,7 +56,7 @@ test('share artifact captures statuses, omits private notes and reopens as a rea
   assert.equal(JSON.stringify(artifact.data).includes('nota particular'), false);
   assert.equal(artifact.data.records['digital/programacao/python'].demo, undefined);
   sandbox.location.hash = new URL(artifact.url).hash;
-  const restored = api.readSharedState();
+  const restored = await api.readSharedState();
   assert.equal(restored.profile.name, 'Kurokawa 🚀');
   assert.equal(restored.profile.av.outfit, 'cyber');
   assert.deepEqual(JSON.parse(JSON.stringify(restored.rec)), {
@@ -69,7 +69,7 @@ test('share artifact captures statuses, omits private notes and reopens as a rea
   assert.deepEqual(JSON.parse(JSON.stringify(restored.notes)), {});
 });
 
-test('decoder drops unknown status values and rejects unsupported snapshots', () => {
+test('decoder drops unknown status values and rejects unsupported snapshots', async () => {
   const payload = {
     version: 1, profile: { name: 'Perfil' },
     records: {
@@ -79,14 +79,14 @@ test('decoder drops unknown status values and rejects unsupported snapshots', ()
     custom: [],
   };
   const token = createHarness().api.base64UrlEncode(JSON.stringify(payload));
-  const result = createHarness(`#share=${token}`).api.readSharedState();
+  const result = await createHarness(`#share=${token}`).api.readSharedState();
   assert.deepEqual(JSON.parse(JSON.stringify(result.rec)), { 'digital/programacao/python': { s: 'known', l: 5 } });
-  assert.equal(createHarness('#share=%%%').api.readSharedState(), null);
+  assert.equal(await createHarness('#share=%%%').api.readSharedState(), null);
   const unsupported = createHarness().api.base64UrlEncode(JSON.stringify({ version: 2, profile: {}, records: {} }));
-  assert.equal(createHarness(`#share=${unsupported}`).api.readSharedState(), null);
+  assert.equal(await createHarness(`#share=${unsupported}`).api.readSharedState(), null);
 });
 
-test('large share links preserve snapshots above 60k and more than 200 custom topics', () => {
+test('large share links preserve snapshots above 60k and more than 200 custom topics', async () => {
   const par = 'digital/programacao';
   const custom = [];
   const records = {};
@@ -99,7 +99,7 @@ test('large share links preserve snapshots above 60k and more than 200 custom to
   }
   const token = encoder.base64UrlEncode(JSON.stringify({ version: 1, profile: { name: 'Perfil grande' }, records, custom }));
   assert.ok(token.length > 60000, `expected a large token, got ${token.length} characters`);
-  const restored = createHarness(`#share=${token}`).api.readSharedState();
+  const restored = await createHarness(`#share=${token}`).api.readSharedState();
   assert.equal(Object.keys(restored.rec).length, 252);
   assert.equal(restored.custom.length, 252);
 });

@@ -6,6 +6,7 @@ const path = require('node:path');
 const { createHmac, timingSafeEqual } = require('node:crypto');
 const { getPool } = require('./lib/db.cjs');
 const { CODE_PATTERN, createShare, getShare, purgeExpiredShares } = require('./lib/share-store.cjs');
+const { ALIAS_PATTERN, saveAlias, getAlias } = require('./lib/alias-store.cjs');
 
 const ROOT = __dirname;
 const MAX_BODY_BYTES = 300_000;
@@ -22,6 +23,18 @@ function json(res, status, body) {
     'x-content-type-options': 'nosniff',
   });
   res.end(JSON.stringify(body));
+}
+
+// Limite simples por IP para a criação de links (evita abuso do endpoint público).
+const hits = new Map();
+function rateLimited(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter(t => now - t < 3_600_000);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) for (const [key, list] of hits) if (!list.some(t => now - t < 3_600_000)) hits.delete(key);
+  return recent.length > 40;
 }
 
 function sendFile(res, filename) {
@@ -150,6 +163,38 @@ async function handle(req, res) {
     } catch (error) {
       const status = Number.isInteger(error.statusCode) ? error.statusCode : error instanceof TypeError || error instanceof RangeError ? 400 : 500;
       json(res, status, { error: status === 400 ? 'invalid_snapshot' : status === 413 ? 'request_too_large' : status === 415 ? 'unsupported_media_type' : status === 500 ? 'service_unavailable' : 'request_failed' });
+    }
+    return;
+  }
+
+  if (method === 'POST' && pathname === '/api/aliases') {
+    if (rateLimited(req)) {
+      json(res, 429, { error: 'too_many_requests' });
+      return;
+    }
+    try {
+      const input = await readJson(req);
+      const result = await saveAlias({ snapshot: input.snapshot, alias: input.alias, owner: input.owner });
+      json(res, result.updated ? 200 : 201, result);
+    } catch (error) {
+      const status = Number.isInteger(error.statusCode) ? error.statusCode : error instanceof TypeError || error instanceof RangeError ? 400 : 500;
+      json(res, status, { error: status === 400 ? 'invalid_snapshot' : status === 413 ? 'request_too_large' : status === 415 ? 'unsupported_media_type' : 'service_unavailable' });
+    }
+    return;
+  }
+
+  const aliasMatch = pathname.match(/^\/api\/aliases\/([A-Za-z0-9-]{2,36})$/);
+  if (method === 'GET' && aliasMatch) {
+    if (!ALIAS_PATTERN.test(aliasMatch[1])) {
+      json(res, 404, { error: 'share_not_found_or_expired' });
+      return;
+    }
+    try {
+      const result = await getAlias(aliasMatch[1]);
+      if (!result) json(res, 404, { error: 'share_not_found_or_expired' });
+      else json(res, 200, result);
+    } catch {
+      json(res, 503, { error: 'service_unavailable' });
     }
     return;
   }
