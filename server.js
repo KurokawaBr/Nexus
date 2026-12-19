@@ -239,7 +239,7 @@ async function handle(req, res) {
     sendFile(res, path.join(ROOT, 'index.html'));
     return;
   }
-  if (['/app.js', '/styles.css', '/manus-routes.json'].includes(pathname)) {
+  if (['/app.js', '/quiz-data.js', '/styles.css', '/manus-routes.json'].includes(pathname)) {
     sendFile(res, path.join(ROOT, pathname.slice(1)));
     return;
   }

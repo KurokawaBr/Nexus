@@ -13,28 +13,28 @@ f:['Estruturas, números, lógica e modelos para descrever padrões.','Raciocín
 a:[['Matemática','Aritmética|Álgebra|Álgebra linear|Geometria analítica|Cálculo I|Cálculo II|Cálculo III|Equações diferenciais|Números complexos'],['Estatística e probabilidade','Estatística descritiva|Probabilidade|Inferência estatística|Desenho de experimentos'],['Lógica e fundamentos','Lógica formal|Teoria dos conjuntos|Demonstrações|Filosofia da matemática'],['Modelagem e dados','Modelagem matemática|Pesquisa operacional|Visualização de dados']]},
 {id:'natural',n:'Ciências naturais',sh:'Naturais',c:'#38bdf8',cl:0,rel:['earth','health','engineering','frontier'],
 f:['Leis e processos da matéria, da energia, da vida e do universo.','Observação, método experimental e visão quantitativa da natureza.','Explica fenômenos e abastece saúde, engenharia e tecnologia.'],
-a:[['Física','Mecânica|Termodinâmica|Eletromagnetismo|Óptica e ondas|Física moderna'],['Química','Química geral|Química orgânica|Físico-química|Bioquímica'],['Biologia','Biologia celular|Genética|Evolução|Microbiologia'],['Astronomia','Astronomia observacional|Cosmologia|Astrofísica']]},
+a:[['Física','Mecânica|Termodinâmica|Eletromagnetismo|Óptica e ondas|Física moderna'],['Química','Química geral|Química orgânica|Físico-química|Bioquímica'],['Biologia','Biologia celular|Genética|Evolução|Microbiologia'],['Astronomia','Astronomia observacional|Cosmologia|Astrofísica'],['Radiação','Radiação eletromagnética|Radioatividade|Radiação ionizante|Proteção radiológica|Radiação solar']]},
 {id:'earth',n:'Terra e ambiente',sh:'Terra',c:'#34d399',cl:0,rel:['health','daily','humanities'],
 f:['Planeta, clima, ecossistemas, oceanos e a história da vida.','Leitura de sistemas complexos e de longos períodos de tempo.','Ajuda em decisões ambientais, de território e de recursos.'],
 a:[['Geologia','Mineralogia|Estratigrafia|Vulcanismo e tectônica'],['Paleontologia','Fósseis e fossilização|Evolução dos vertebrados|Micropaleontologia'],['Clima e oceanos','Meteorologia|Oceanografia|Mudanças climáticas'],['Ecologia','Ecossistemas|Biodiversidade|Conservação']]},
 {id:'health',n:'Saúde e ciências da vida',sh:'Saúde',c:'#fb7185',cl:0,rel:['physical','mind','daily'],
 f:['Corpo humano, cuidado, prevenção e saúde coletiva.','Compreensão do corpo, atenção a evidências e cuidado.','Apoia escolhas de saúde, nutrição e prevenção no dia a dia.'],
-a:[['Anatomia e fisiologia','Anatomia humana|Fisiologia|Neurociência'],['Medicina','Semiologia|Farmacologia|Primeiros socorros'],['Nutrição','Macronutrientes|Dietética|Nutrição esportiva'],['Saúde coletiva','Epidemiologia|Prevenção|Políticas de saúde']]},
+a:[['Anatomia e fisiologia','Anatomia humana|Fisiologia|Neurociência'],['Medicina','Semiologia|Farmacologia|Primeiros socorros'],['Nutrição','Macronutrientes|Dietética|Nutrição esportiva'],['Saúde coletiva','Epidemiologia|Prevenção|Políticas de saúde'],['Farmácia','Farmacologia clínica|Farmacotécnica|Assistência farmacêutica|Interações medicamentosas|Farmacovigilância'],['Enfermagem','Fundamentos de enfermagem|Sinais vitais|Biossegurança|Administração de medicamentos|Cuidados com feridas']]},
 {id:'engineering',n:'Engenharia e sistemas',sh:'Engenharia',c:'#60a5fa',cl:1,rel:['digital','creative','frontier'],
 f:['Projetar, construir, integrar e manter sistemas físicos.','Resolução de problemas com restrições reais e uso de modelos.','Transforma ciência em máquinas, circuitos, estruturas e automação.'],
-a:[['Eletrônica e elétrica','Análise de circuitos|Eletrônica digital|Sinais e sistemas|Sistemas de controle'],['Mecânica e materiais','Estática|Dinâmica|Resistência dos materiais|Ciência dos materiais'],['Automação','Robótica|Mecatrônica|Automação industrial'],['Civil e ambiental','Estruturas|Hidráulica|Saneamento']]},
+a:[['Eletrônica e elétrica','Análise de circuitos|Eletrônica digital|Sinais e sistemas|Sistemas de controle'],['Mecânica e materiais','Estática|Dinâmica|Resistência dos materiais|Ciência dos materiais'],['Automação','Robótica|Mecatrônica|Automação industrial'],['Civil e ambiental','Estruturas|Hidráulica|Saneamento'],['Fluidos e aerodinâmica','Mecânica dos fluidos|Aerodinâmica|Hidrodinâmica|Aerodinâmica de veículos|Turbomáquinas']]},
 {id:'digital',n:'Computação e tecnologias',sh:'Computação',c:'#22d3ee',cl:1,rel:['economy','communication','creative','frontier'],
 f:['Software, inteligência artificial, redes e criação digital.','Pensamento algorítmico, automação e construção de produtos.','Aumenta a produtividade em quase todo campo de trabalho.'],
 a:[['Programação','Lógica de programação|Python|JavaScript|Estruturas de dados|Algoritmos'],['Inteligência artificial','Aprendizado de máquina|Redes neurais|Processamento de linguagem natural|Visão computacional'],['Sistemas e redes','Sistemas operacionais|Redes de computadores|Bancos de dados|Cibersegurança'],['Interfaces e produto','UX/UI|Prototipagem|Acessibilidade digital']]},
 {id:'humanities',n:'Humanidades e sociedade',sh:'Humanidades',c:'#f472b6',cl:2,rel:['communication','economy','mind','spiritual','education'],
 f:['Ideias, culturas, instituições e modos de viver em sociedade.','Pensamento crítico, contexto histórico e argumentação.','Ajuda a entender decisões coletivas, leis e debates públicos.'],
-a:[['Filosofia','Epistemologia|Ética|Metafísica|Filosofia da mente'],['História','História antiga|História do Brasil|História da ciência'],['Sociedade e cultura','Teoria social|Antropologia|Cultura e mídia'],['Direito e política','Direito constitucional|Ciência política|Relações internacionais']]},
+a:[['Filosofia','Epistemologia|Ética|Metafísica|Filosofia da mente'],['História','História antiga|História do Brasil|História da ciência'],['Sociedade e cultura','Teoria social|Antropologia|Cultura e mídia'],['Direito e política','Direito constitucional|Ciência política|Relações internacionais'],['Sistema judiciário','Organização do Judiciário brasileiro|Processo civil|Processo penal|Direito internacional público|Cortes internacionais']]},
 {id:'economy',n:'Economia e negócios',sh:'Economia',c:'#fbbf24',cl:1,rel:['communication','daily'],
 f:['Recursos, organizações, decisões, finanças e criação de valor.','Leitura de incentivos, números e risco.','Apoia finanças pessoais, carreira e criação de negócios.'],
 a:[['Economia','Microeconomia|Macroeconomia|Econometria'],['Finanças','Investimentos|Mercado de capitais|Finanças pessoais'],['Contabilidade','Contabilidade financeira|Análise de balanços|Custos'],['Negócios','Empreendedorismo|Marketing|Gestão de projetos|Negociação']]},
 {id:'communication',n:'Linguagens e comunicação',sh:'Linguagens',c:'#fb923c',cl:2,rel:['creative','education'],
 f:['Expressar, compreender, argumentar e traduzir ideias.','Clareza, persuasão, escuta e domínio de idiomas.','Melhora estudo, trabalho e relações.'],
-a:[['Idiomas','Inglês|Italiano|Espanhol|Linguística'],['Escrita','Escrita criativa|Redação técnica|Revisão de texto'],['Fala e persuasão','Oratória|Retórica|Dicção|Storytelling'],['Tradução e semiótica','Tradução|Semiótica']]},
+a:[['Idiomas','Inglês|Italiano|Espanhol|Linguística'],['Escrita','Escrita criativa|Redação técnica|Revisão de texto'],['Fala e persuasão','Oratória|Retórica|Dicção|Storytelling'],['Tradução e semiótica','Tradução|Semiótica'],['Gramática','Morfologia|Sintaxe|Ortografia e acentuação|Concordância e regência|Pontuação'],['Literatura','Literatura brasileira|Literatura portuguesa|Literatura mundial|Teoria literária|Poesia e métrica']]},
 {id:'creative',n:'Artes, design e criação',sh:'Artes',c:'#c084fc',cl:1,rel:['daily'],
 f:['Imaginação, forma, som e construção de experiências.','Sensibilidade estética, técnica e expressão pessoal.','Serve a produtos, cultura, comunicação e bem-estar.'],
 a:[['Música','Teoria musical|Violão|Piano|Composição'],['Design','Design gráfico|Tipografia|Teoria das cores|Modelagem 3D'],['Artes visuais','Desenho|Pintura|Fotografia|Cinema'],['Arquitetura','Projeto arquitetônico|História da arquitetura']]},
@@ -43,7 +43,7 @@ f:['Aprender, ensinar, investigar e compartilhar conhecimento.','Método, organi
 a:[['Pedagogia','Didática|Planejamento de aulas|Avaliação da aprendizagem'],['Pesquisa','Metodologia científica|Revisão de literatura|Escrita acadêmica'],['Divulgação','Divulgação científica|Comunicação de dados']]},
 {id:'daily',n:'Vida prática e cotidiano',sh:'Cotidiano',c:'#facc15',cl:1,rel:['physical'],
 f:['Competências que sustentam autonomia e cuidado no dia a dia.','Autonomia, praticidade e planejamento.','Facilita moradia, alimentação, imprevistos e organização.'],
-a:[['Culinária','Técnicas básicas de cozinha|Confeitaria|Gastronomia molecular|Fermentação'],['Casa e jardim','Jardinagem|Reparos domésticos|Organização'],['Sobrevivência','Orientação e navegação|Primeiros socorros em campo|Acampamento']]},
+a:[['Culinária','Técnicas básicas de cozinha|Confeitaria|Gastronomia molecular|Fermentação'],['Casa e jardim','Jardinagem|Reparos domésticos|Organização'],['Sobrevivência','Orientação e navegação|Primeiros socorros em campo|Acampamento'],['Veículos e pilotagem','Dirigir carro|Andar de bicicleta|Legislação de trânsito|Direção defensiva'],['Costura e alfaiataria','Costura à mão|Costura à máquina|Modelagem|Alfaiataria|Ajustes e barras']]},
 {id:'physical',n:'Corpo, movimento e sentidos',sh:'Corpo',c:'#2dd4bf',cl:2,rel:['mind'],
 f:['Capacidades corporais, coordenação, percepção e movimento.','Força, mobilidade, coordenação e consciência corporal.','Sustenta disposição, desempenho e prevenção de lesões.'],
 a:[['Condicionamento','Calistenia|Musculação|Corrida|Mobilidade'],['Artes do movimento','Artes marciais|Ioga|Dança'],['Coordenação e sentidos','Coordenação motora|Ambidestria|Percepção sensorial|Equilíbrio'],['Biomecânica','Biomecânica do movimento|Prevenção de lesões']]},
@@ -135,8 +135,8 @@ const ST={known:['Já conheço','✓'],learning:['Estou desenvolvendo','◐'],go
 let state,C;
 let readOnlyShared=false,lastShareArtifact=null,shareLoadError='';
 function demoRec(){const m={};[['Cálculo I','known',3],['Cálculo II','known',3],['Álgebra linear','known',2],['Geometria analítica','known',3],['Mecânica','known',3],['Lógica de programação','known',4],['Python','known',4],['Aprendizado de máquina','learning',1],['Probabilidade','learning',2],['Violão','learning',2],['Meditação','learning',2],['Cálculo III','goal',1],['Robótica','goal',1],['Sinais e sistemas','goal',1],['Neurociência','goal',1]].forEach(([n,s,l])=>{const id=BYN[norm(n)];if(id)m[id]={s,l,demo:1}});return m}
-function defState(){return{v:2,profile:{name:'Explorador',av:{...AVD}},rec:demoRec(),notes:{},custom:[],dis:[],seen:[],recent:[]}}
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2&&r.rec){r.profile=Object.assign({name:'Explorador'},r.profile);r.profile.av=Object.assign({...AVD},r.profile.av);return Object.assign({notes:{},custom:[],dis:[],seen:[],recent:[]},r)}}catch(e){}return null}
+function defState(){return{v:2,profile:{name:'Explorador',av:{...AVD}},rec:demoRec(),notes:{},custom:[],dis:[],seen:[],recent:[],quiz:{}}}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2&&r.rec){r.profile=Object.assign({name:'Explorador'},r.profile);r.profile.av=Object.assign({...AVD},r.profile.av);return Object.assign({notes:{},custom:[],dis:[],seen:[],recent:[],quiz:{}},r)}}catch(e){}return null}
 function save(){if(readOnlyShared)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 const hasDemo=()=>Object.values(state.rec).some(r=>r.demo);
 
@@ -156,7 +156,8 @@ function calc(){
  let lit=0;bridges.forEach(b=>{if(b.st==='lit'){lit++;new Set([...b.A,...b.B].map(x=>ITEMS[x].dom)).forEach(d=>pts[d]+=40)}});
  const level=Math.floor(mapped/5)+1;
  let baseDone=0;for(const k in G){const bs=G[k].base.filter(x=>x[1]==='f').map(x=>BYN[norm(x[0])]).filter(Boolean);if(bs.length&&bs.every(id=>state.rec[id]&&state.rec[id].s==='known'))baseDone++}
- return{pts,mp,cnt,mapped,depth,maxl,deep:deep.size,bridges,lit,level,prog:(mapped%5)*20,xp:items+40*lit,baseDone,domMapped:DOMS.filter(d=>mp[d.id]>0).length}}
+ const qz=Object.values(state.quiz||{}),qDone=qz.length,qPerfect=qz.filter(x=>x.best>=x.n&&x.n>0).length;
+ return{qDone,qPerfect,pts,mp,cnt,mapped,depth,maxl,deep:deep.size,bridges,lit,level,prog:(mapped%5)*20,xp:items+40*lit,baseDone,domMapped:DOMS.filter(d=>mp[d.id]>0).length}}
 function titleOf(){const t=DOMS.filter(d=>C.pts[d.id]>0).sort((a,b)=>C.pts[b.id]-C.pts[a.id]);
  if(!t.length)return'Explorador em início';if(t.length===1)return'Explorador de '+t[0].sh;return`Explorador de ${t[0].sh} e ${t[1].sh}`}
 
@@ -171,7 +172,10 @@ const ACH=[
 ['l5','Maestria','Chegue ao nível 5 em um conhecimento.',c=>c.maxl>=5],
 ['base','Fundamentos em dia','Conheça todos os fundamentos de uma trilha curada.',c=>c.baseDone>=1],
 ['goals','Rota traçada','Defina 3 objetivos.',c=>c.cnt.goal>=3],
-['wide','Largo horizonte','Mapeie algo em 8 domínios.',c=>c.domMapped>=8]];
+['wide','Largo horizonte','Mapeie algo em 8 domínios.',c=>c.domMapped>=8],
+['quiz1','Desafiante','Conclua um quiz de uma área.',c=>c.qDone>=1],
+['quizp','Gabarito','Acerte todas as perguntas de um quiz.',c=>c.qPerfect>=1],
+['quiz5','Estudioso','Conclua quizzes de 5 áreas.',c=>c.qDone>=5]];
 
 /* ===== Recomendações (motor local, sempre com o motivo) ===== */
 function recs(){
@@ -204,11 +208,12 @@ function avatar(av,uid,still){
  if(au)s+=`<defs><radialGradient id="ag${uid}"><stop offset="0" stop-color="${au}" stop-opacity=".55"/><stop offset="1" stop-color="${au}" stop-opacity="0"/></radialGradient></defs><circle class="${still?'':'av-aura'}" cx="60" cy="72" r="58" fill="url(#ag${uid})"/>`;
  s+=`<g class="${still?'':'av-bob'}">`;
  s+=`<rect x="45" y="110" width="12" height="18" rx="5" fill="${o[1]}"/><rect x="63" y="110" width="12" height="18" rx="5" fill="${o[1]}"/><ellipse cx="51" cy="128" rx="9" ry="4" fill="#1a2238"/><ellipse cx="69" cy="128" rx="9" ry="4" fill="#1a2238"/>`;
- s+=`<rect x="40" y="84" width="40" height="34" rx="14" fill="${o[0]}"/><ellipse cx="36" cy="100" rx="6" ry="11" fill="${o[0]}"/><ellipse cx="84" cy="100" rx="6" ry="11" fill="${o[0]}"/><circle cx="35" cy="110" r="5" fill="${sk}"/><circle cx="85" cy="110" r="5" fill="${sk}"/>`;
+ s+=`<rect x="40" y="84" width="40" height="34" rx="14" fill="${o[0]}"/><g class="${still?'':'av-arm av-arm-l'}"><ellipse cx="36" cy="100" rx="6" ry="11" fill="${o[0]}"/><circle cx="35" cy="110" r="5" fill="${sk}"/></g><g class="${still?'':'av-arm av-arm-r'}"><ellipse cx="84" cy="100" rx="6" ry="11" fill="${o[0]}"/><circle cx="85" cy="110" r="5" fill="${sk}"/></g>`;
  if(av.outfit==='astronaut')s+=`<rect x="52" y="92" width="16" height="12" rx="3" fill="#4ce6ff"/><ellipse cx="60" cy="86" rx="14" ry="4" fill="#9fb0cc"/>`;
  if(av.outfit==='botanist')s+=`<path d="M60 108C52 100 54 92 62 90C68 98 66 104 60 108Z" fill="#c6f7d8"/>`;
  if(av.outfit==='alchemist')s+=`<rect x="57" y="92" width="6" height="6" fill="#d9c7ff"/><circle cx="60" cy="104" r="6" fill="#ec68ff"/>`;
  if(av.outfit==='cyber')s+=`<path d="M44 96H76M60 88V114" stroke="#4ce6ff" stroke-width="2" fill="none"/>`;
+ s+=`<g class="${still?'':'av-head'}">`;
  if(av.hair===1)s+=`<path d="M24 52C22 20 98 20 96 52L100 96C90 100 84 90 84 70L36 70C36 90 30 100 20 96Z" fill="${hc}"/>`;
  s+=`<circle cx="27" cy="58" r="6" fill="${sk}"/><circle cx="93" cy="58" r="6" fill="${sk}"/><ellipse cx="60" cy="56" rx="34" ry="31" fill="${sk}"/>`;
  const cap='M24 58C20 12 100 12 96 58C94 48 88 42 80 41C72 49 64 45 60 43C55 46 46 50 39 41C31 43 26 50 24 58Z';
@@ -223,7 +228,7 @@ function avatar(av,uid,still){
  if(av.acc==='phones')s+=`<path d="M27 56C26 14 94 14 93 56" stroke="#ec68ff" stroke-width="5" fill="none"/><rect x="21" y="52" width="10" height="16" rx="4" fill="#ec68ff"/><rect x="89" y="52" width="10" height="16" rx="4" fill="#ec68ff"/>`;
  if(av.acc==='antenna')s+=`<path d="M60 26V8" stroke="#9fb0cc" stroke-width="3"/><circle cx="60" cy="7" r="4.5" fill="#ec68ff"/>`;
  if(av.acc==='laurel')s+=`<path d="M30 40C34 28 44 24 52 26M90 40C86 28 76 24 68 26" stroke="#55f3c8" stroke-width="4" fill="none" stroke-linecap="round"/>`;
- return s+'</g></svg>'}
+ return s+'</g></g></svg>'}
 function avLabel(av){return`Avatar chibi, roupa de ${(OUT[av.outfit]||OUT.astronaut)[2].toLowerCase()}, ${HAIRN[av.hair]?HAIRN[av.hair].toLowerCase():''}, aura ${(AURN[av.aura]||'nenhuma').toLowerCase()}`}
 
 /* ===== Alterações de estado ===== */
@@ -360,7 +365,16 @@ const SUG={
 'Pedagogia':'Didática|Ensino de idiomas|Educação inclusiva|Design instrucional|Gamificação',
 'Geologia':'Mineralogia|Tectônica de placas|Vulcanologia|Hidrogeologia',
 'Ecologia':'Ecologia de populações|Conservação|Agroecologia|Mudanças climáticas|Permacultura',
-'Tradução e semiótica':'Tradução literária|Legendagem|Semiótica|Interpretação|Terminologia'};
+'Tradução e semiótica':'Tradução literária|Legendagem|Semiótica|Interpretação|Terminologia',
+'Veículos e pilotagem':'Dirigir moto|Pilotar avião|Pilotar helicóptero|Pilotar planador|Pilotar drone|Andar de patinete e patins|Pedalar em ciclovias e trilhas (mountain bike)|Navegar de barco a motor|Velejar|Pilotar jet ski|Dirigir caminhão|Dirigir ônibus|Conduzir trem|Andar a cavalo|Dirigir em estrada e à noite|Dirigir câmbio manual|Mecânica básica de veículos|Manutenção de bicicleta|Habilitação náutica (Arrais)|Meteorologia para pilotos|Navegação aérea|Primeiros socorros no trânsito',
+'Costura e alfaiataria':'Bordado|Crochê|Tricô|Moulage|Camisaria|Reforma de roupas|Patchwork|Aplicar zíper e botões|Costura de bainhas|Escolha de tecidos|Modelagem de vestuário|Alfaiataria masculina|Corte de terno|Fashion sustentável|Customização de roupas',
+'Fluidos e aerodinâmica':'Escoamento laminar e turbulento|Equação de Bernoulli|Sustentação e arrasto|Perfis de asa|Túnel de vento|Dinâmica dos fluidos computacional|Hidrostática|Hidráulica de tubulações|Número de Reynolds|Hidrodinâmica naval|Aerodinâmica de foguetes|Aerodinâmica na bicicleta e no automobilismo',
+'Radiação':'Espectro eletromagnético|Decaimento radioativo|Radiação alfa, beta e gama|Dosimetria|Radiologia médica|Radioterapia|Energia nuclear|Radiação cósmica|Radiação UV e proteção solar|Radiação de corpo negro',
+'Farmácia':'Farmacocinética|Farmacodinâmica|Manipulação de fórmulas|Fitoterapia|Genéricos e similares|Controle de qualidade de medicamentos|Atenção farmacêutica|Vias de administração|Toxicologia|Cosmetologia',
+'Enfermagem':'Higienização das mãos|Aferição de pressão arterial|Curativos|Injeções e vias de administração|Suporte básico de vida|Cuidados ao paciente acamado|Saúde da mulher e da criança|Enfermagem em saúde mental|Ética em enfermagem|Registro e prontuário',
+'Sistema judiciário':'Direito processual|Tribunais superiores|Júri popular|Ministério Público|Defensoria Pública|Direito penal|Direito do trabalho|Direito internacional privado|Tribunal Penal Internacional|Corte Internacional de Justiça|Corte Interamericana de Direitos Humanos|Arbitragem|Tratados internacionais|Direito comparado',
+'Gramática':'Classes de palavras|Verbos e tempos verbais|Crase|Regência verbal|Colocação pronominal|Vozes verbais|Orações subordinadas|Figuras de linguagem|Gramática do inglês|Gramática do espanhol|Gramática do francês|Gramática do alemão|Vocabulário avançado|Pronúncia e fonética|Etimologia|Falsos cognatos',
+'Literatura':'Romantismo|Realismo e Naturalismo|Modernismo brasileiro|Barroco|Machado de Assis|Clarice Lispector|Guimarães Rosa|Fernando Pessoa|Camões|Shakespeare|Dante e a Divina Comédia|Cervantes|Literatura russa|Literatura latino-americana|Literatura africana de língua portuguesa|Literatura clássica greco-romana|Crônica e conto|Análise de obras'};
 const DISC={aid:'',q:'',sel:new Map(),as:'goal'};
 function poolAll(){const m=[];for(const id in ITEMS){const it=ITEMS[id];if(it.k==='area')m.push({n:it.n,aid:id,dom:it.dom})}return m}
 function discPool(aid){
@@ -499,17 +513,47 @@ function mapAct(n){const k=n.kind;
  mapReset()}
 function bindMap(){
  const s=$('#mapsvg'),find=id=>MAP.nodes.find(n=>n.id===id);let raf=0;
- s.addEventListener('pointerdown',e=>{const g=e.target.closest('.nd'),n=g&&find(g.dataset.n);MAP.drag={n,sx:e.clientX,sy:e.clientY,x0:n?n.x:MAP.v.x,y0:n?n.y:MAP.v.y,moved:0};s.setPointerCapture(e.pointerId)});
- s.addEventListener('pointermove',e=>{const d=MAP.drag;if(!d)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(Math.abs(dx)+Math.abs(dy)>5)d.moved=1;if(!d.moved)return;
+ const ptr=new Map();let pinch=null;
+ const pair=()=>{const [a,b]=[...ptr.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}};
+ s.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});s.setPointerCapture(e.pointerId);
+  if(ptr.size===2){MAP.drag=null;pinch=pair();return}
+  if(ptr.size>2)return;
+  const g=e.target.closest('.nd'),n=g&&find(g.dataset.n);MAP.drag={n,sx:e.clientX,sy:e.clientY,x0:n?n.x:MAP.v.x,y0:n?n.y:MAP.v.y,moved:0}});
+ s.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptr.size>=2){const q=pair();zoomMap(q.d/pinch.d,q.cx,q.cy,q.cx-pinch.cx,q.cy-pinch.cy);pinch=q;return}
+  const d=MAP.drag;if(!d)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(Math.abs(dx)+Math.abs(dy)>5)d.moved=1;if(!d.moved)return;
   if(d.n){d.n.x=d.x0+dx/MAP.v.k;d.n.y=d.y0+dy/MAP.v.k;MAP.pos[d.n.id]=[d.n.x,d.n.y];if(!raf)raf=requestAnimationFrame(()=>{raf=0;const g=s.querySelector(`.nd[data-n="${CSS.escape(d.n.id)}"]`);if(g)g.setAttribute('transform',`translate(${Math.round(d.n.x)},${Math.round(d.n.y)})`);$('#eg').innerHTML=edgesSvg()})}
   else{MAP.v.x=d.x0+dx;MAP.v.y=d.y0+dy;setView()}});
- s.addEventListener('pointerup',()=>{const d=MAP.drag;MAP.drag=null;if(d&&!d.moved&&d.n)mapAct(d.n)});
- s.addEventListener('pointercancel',()=>{MAP.drag=null});
+ const end=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null};
+ s.addEventListener('pointerup',e=>{end(e);const d=MAP.drag;MAP.drag=null;if(d&&!d.moved&&d.n)mapAct(d.n)});
+ s.addEventListener('pointercancel',e=>{end(e);MAP.drag=null});
  s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const g=e.target.closest('.nd');if(g){e.preventDefault();const n=find(g.dataset.n);n&&mapAct(n)}}});
- s.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoomMap(e.deltaY<0?1.12:1/1.12)},{passive:false})}
-function zoomMap(f){MAP.v.k=Math.max(.4,Math.min(2.5,MAP.v.k*f));MAP.v.x*=f;MAP.v.y*=f;setView()}
+ s.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoomMap(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false})}
+// Zoom em torno de um ponto da tela (cx, cy); sem ponto, em torno do centro. dx/dy acompanham o movimento dos dedos.
+function zoomMap(f,cx,cy,dx,dy){const s=$('#mapsvg'),v=MAP.v,k=Math.max(.4,Math.min(4,v.k*f)),r=k/v.k;
+ let px=0,py=0;if(cx!=null&&s){const b=s.getBoundingClientRect();px=cx-b.left-b.width/2;py=cy-b.top-b.height/2}
+ v.x=px-(px-v.x)*r+(dx||0);v.y=py-(py-v.y)*r+(dy||0);v.k=k;setView()}
 function mapUp(){if(MAP.path.length){MAP.path.pop();mapReset()}}
 function mapTo(id){const it=ITEMS[id];closeDlgs();MAP.path=it.k==='domain'?[id]:it.k==='area'?[it.dom,id]:[it.dom,it.par];MAP.pos={};MAP.fit=1;MAP.enter=1;go('mapa')}
+
+/* ===== Quiz por área (dados em quiz-data.js) ===== */
+const qzList=aid=>{const a=ITEMS[aid],Q=(typeof window!=='undefined'&&window.NEXUS_QUIZ)||{};return a&&Q[a.n]||[]};
+function qzOpts(q){const o=q.slice(1).map((t,i)=>({t,ok:i===0}));let h=0;for(const ch of q[0])h=(h*31+ch.charCodeAt(0))>>>0;const r=h%o.length;return o.slice(r).concat(o.slice(0,r))}
+function qzState(aid){if(!UI.qz||UI.qz.id!==aid)UI.qz={id:aid,i:0,pick:-1,right:0,done:false};return UI.qz}
+function quizH(aid){const L=qzList(aid),a=ITEMS[aid];
+ if(!L.length)return`<div class="box">Ainda não há quiz para ${esc(a.n)}.</div>`;
+ const z=qzState(aid),best=(state.quiz||{})[aid];
+ const intro=`<div class="mut" style="font-size:.82rem">Quiz de ${esc(a.n)} · ${L.length} perguntas${best?` · seu melhor: ${best.best}/${best.n}`:''}</div>`;
+ if(z.done){const ok=z.right===L.length,msg=ok?'Gabarito completo! Você domina o básico desta área.':z.right>=Math.ceil(L.length/2)?'Bom resultado. Que tal revisar o que errou?':'Vale estudar mais um pouco e tentar de novo.';
+  return`${intro}<div class="box"><b>Você acertou ${z.right} de ${L.length}</b><p style="margin:6px 0 0">${msg}</p></div><div class="row"><button class="btn pri" data-act="qretry" data-id="${aid}">Refazer</button></div>`}
+ const q=L[z.i],opts=qzOpts(q),ans=z.pick>=0;
+ return`${intro}<div class="box"><div class="mono mut" style="font-size:.74rem">PERGUNTA ${z.i+1} DE ${L.length}</div><p style="margin:6px 0 10px"><b>${esc(q[0])}</b></p>
+ <div class="grid" style="gap:8px" role="group" aria-label="Alternativas">${opts.map((o,i)=>`<button class="btn qopt${ans?(o.ok?' qok':i===z.pick?' qno':''):''}" data-act="qpick" data-id="${aid}" data-v="${i}"${ans?' disabled':''}>${esc(o.t)}</button>`).join('')}</div>
+ ${ans?`<p aria-live="polite" style="margin:10px 0 0">${opts[z.pick].ok?'Correto!':'Não foi dessa vez. A resposta certa está destacada.'}</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="qnext" data-id="${aid}">${z.i+1>=L.length?'Ver resultado':'Próxima'}</button></div>`:''}</div>`}
+function qzPick(aid,i){const L=qzList(aid),z=qzState(aid);if(z.done||z.pick>=0||!L[z.i])return;z.pick=i;if(qzOpts(L[z.i])[i].ok)z.right++;dlgRender()}
+function qzNext(aid){const L=qzList(aid),z=qzState(aid);if(z.pick<0)return;z.pick=-1;z.i++;
+ if(z.i>=L.length){z.done=true;z.i=L.length-1;state.quiz=state.quiz||{};const p=state.quiz[aid];state.quiz[aid]={best:Math.max(p?p.best:0,z.right),n:L.length};commit()}else dlgRender()}
+function qzRetry(aid){UI.qz={id:aid,i:0,pick:-1,right:0,done:false};dlgRender()}
 
 /* ===== Diálogos: item (inventário, antes de começar, ficha), ponte, avatar e busca ===== */
 function closeDlgs(){['dlg','avDlg','cmd','disc'].forEach(i=>{const d=$('#'+i);if(d.open)d.close()})}
@@ -534,14 +578,15 @@ function dlgRender(){const dlg=$('#dlg');const a=document.activeElement,sig=a&&d
  else{const id=UI.cur,it=ITEMS[id];if(!it)return;const d=DOM[it.dom],r=state.rec[id];
   const head=`<div class="dh"><div><div class="crumbs mut">${it.path.slice(0,-1).map(esc).join(' › ')||'Atlas'}</div><h2 id="dlgT">${esc(it.n)}</h2></div>${X}</div>`;
   if(it.k!=='topic'){const mp=it.k==='domain'?C.mp[id]:it.ch.filter(x=>state.rec[x]).length,tt=it.k==='domain'?d.total:it.ch.length;
-   h=head+`<div class="db">${fichaH(d)}<div class="box">Mapeados: <b>${mp}</b> de ${tt}${it.k==='domain'?` · Maestria: ${rankOf(C.pts[id])} (${C.pts[id]} pts)`:''}</div><div class="row"><button class="btn pri" data-act="mapTo" data-id="${id}">Explorar no mapa</button><button class="btn" data-act="libTo" data-id="${id}">Ver na biblioteca</button></div></div>`}
-  else{const T=[['inv','Inventário'],['before','Antes de começar'],['ficha','Ficha']];let body='';
+   h=head+`<div class="db">${fichaH(d)}<div class="box">Mapeados: <b>${mp}</b> de ${tt}${it.k==='domain'?` · Maestria: ${rankOf(C.pts[id])} (${C.pts[id]} pts)`:''}</div>${it.k==='area'&&!readOnlyShared?`<div class="box"><b>Quiz da área</b>${quizH(id)}</div>`:''}<div class="row"><button class="btn pri" data-act="mapTo" data-id="${id}">Explorar no mapa</button><button class="btn" data-act="libTo" data-id="${id}">Ver na biblioteca</button></div></div>`}
+  else{const T=[['inv','Inventário'],['before','Antes de começar'],...(readOnlyShared?[]:[['quiz','Quiz']]),['ficha','Ficha']];let body='';
    if(UI.dtab==='inv')body=`<div class="row">${['known','learning','goal'].map(s=>`<button class="btn s-${s}" style="border-color:var(--sc)${r&&r.s===s?';background:rgba(255,255,255,.08)':''}" data-act="setS" data-id="${id}" data-v="${s}" aria-pressed="${!!r&&r.s===s}">${ST[s][1]} ${ST[s][0]}</button>`).join('')}${r?`<button class="btn sm" data-act="rmRec" data-id="${id}">Remover</button>`:''}${it.custom?`<button class="btn sm" data-act="delCustom" data-id="${id}">Excluir do atlas</button>`:''}</div>
     <div><div class="mono mut" style="font-size:.74rem;margin-bottom:6px">NÍVEL PESSOAL (1 A 5)</div><div class="row" role="group" aria-label="Nível pessoal">${[1,2,3,4,5].map(i=>`<button class="lvbtn${r&&r.s!=='goal'&&r.l>=i?' on':''}" data-act="setL" data-id="${id}" data-v="${i}" data-lv="${i}" aria-label="Nível ${i}">${i}</button>`).join('')}</div></div>
     ${lvInfo(id,r&&r.s!=='goal'?r.l:1)}
     <div><label class="mut" for="note" style="font-size:.82rem">Anotações suas</label><textarea id="note" data-in="note" maxlength="500" placeholder="Anote onde estudar, dúvidas ou metas">${esc(state.notes[id]||'')}</textarea></div>
     <div class="row"><button class="btn" data-act="mapTo" data-id="${id}">Ver no mapa</button><button class="btn" data-act="libTo" data-id="${id}">Ver na biblioteca</button></div>`;
    else if(UI.dtab==='before')body=beforeH(id);
+   else if(UI.dtab==='quiz')body=quizH(it.par);
    else body=`<div class="mut" style="font-size:.82rem">Ficha do domínio ${esc(d.n)}. Este tópico ainda não tem resumo próprio.</div>${fichaH(d)}`;
    h=head+`<div class="dtabs" role="tablist">${T.map(([k,t])=>`<button role="tab" data-act="dtab" data-id="${k}" aria-selected="${UI.dtab===k}">${t}</button>`).join('')}</div><div class="db">${body}</div>`}}
  dlg.innerHTML=h;if(sig){const el=dlg.querySelector(sig);el&&el.focus()}}
@@ -828,7 +873,7 @@ document.addEventListener('click',e=>{
   case'libTo':libTo(id);break;case'mapTo':mapTo(id);break;case'bridge':openBridge(+id);break;
   case'setS':setRec(id,v);break;case'rmRec':setRec(id,null);break;
   case'setL':{const r=state.rec[id];setRec(id,r&&r.s!=='goal'?r.s:'known',+v);break}
-  case'dtab':UI.dtab=id;dlgRender();break;
+  case'dtab':UI.dtab=id;dlgRender();break;case'qpick':qzPick(id,+v);break;case'qnext':qzNext(id);break;case'qretry':qzRetry(id);break;
   case'avset':{const k=b.dataset.k,x=['skin','hair','hc','eyes'].includes(k)?+b.dataset.v:b.dataset.v;if(!unl(k,x)){state.profile.av[k]=x;save();render()}break}
   case'avrand':{const av=state.profile.av,pick=a=>a[Math.floor(Math.random()*a.length)];av.skin=pick([0,1,2,3,4]);av.hair=pick([0,1,2,3,4]);av.hc=pick([0,1,2,3,4,5]);av.eyes=pick([0,1,2]);
    av.outfit=pick(Object.keys(OUT).filter(k=>!unl('outfit',k)));av.acc=pick(Object.keys(ACCN).filter(k=>!unl('acc',k)));av.aura=pick(Object.keys(AURN).filter(k=>!unl('aura',k)));save();render();break}
