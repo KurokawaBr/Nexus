@@ -282,7 +282,91 @@ const QUIZ = {
 'Futuro e sociedade': [
  ['Qual dessas tecnologias mistura o mundo real com elementos virtuais?', 'Realidade aumentada', 'Rádio AM', 'Fax', 'Telégrafo'],
  ['Por que a ética em IA importa?', 'Sistemas automatizados podem causar vieses e danos se mal projetados', 'Porque a IA é infalível', 'Porque IA não usa dados', 'Porque substitui qualquer lei'],
- ['O que é longevidade como campo de estudo?', 'Pesquisa sobre como viver mais e com mais saúde', 'Estudo do tempo de viagem', 'Estudo de antiguidades', 'Estudo de colheitas']]
+ ['O que é longevidade como campo de estudo?', 'Pesquisa sobre como viver mais e com mais saúde', 'Estudo do tempo de viagem', 'Estudo de antiguidades', 'Estudo de colheitas']],
+'Genética e mutagênese': [
+ ['Qual molécula guarda a informação genética na maioria dos seres vivos?', 'DNA', 'Lipídio', 'Glicose', 'ATP'],
+ ['O que é uma mutação?', 'Alteração na sequência do material genético', 'Perda de água pela célula', 'Divisão normal da célula', 'Digestão de proteínas'],
+ ['Qual agente é conhecido por causar mutações no DNA?', 'Radiação ionizante', 'Luz de lanterna', 'Água potável', 'Som de baixa intensidade']],
+'Botânica': [
+ ['Qual processo permite às plantas produzir açúcares usando luz?', 'Fotossíntese', 'Respiração celular', 'Fermentação', 'Digestão'],
+ ['Qual tecido vegetal conduz a seiva elaborada (açúcares)?', 'Floema', 'Xilema', 'Epiderme', 'Súber'],
+ ['O que estuda a fitogeografia?', 'A distribuição geográfica das plantas', 'A cura de doenças em animais', 'A composição de rochas', 'O movimento dos astros']],
+'Zoologia': [
+ ['Como se chamam os animais sem coluna vertebral?', 'Invertebrados', 'Vertebrados', 'Mamíferos', 'Répteis'],
+ ['Qual característica define os mamíferos?', 'Glândulas mamárias que produzem leite', 'Penas no corpo', 'Respiração por brânquias', 'Ovos com casca calcária'],
+ ['O que estuda a etologia?', 'O comportamento animal', 'A estrutura dos fósseis', 'A composição do solo', 'A fisiologia vegetal']],
+'Citologia e morfologia': [
+ ['Qual organela é a principal produtora de energia (ATP) da célula?', 'Mitocôndria', 'Ribossomo', 'Lisossomo', 'Vacúolo'],
+ ['O que a histologia estuda?', 'Os tecidos', 'Os astros', 'As rochas', 'Os idiomas'],
+ ['O que é a embriologia?', 'O estudo do desenvolvimento do embrião', 'O estudo dos ossos fossilizados', 'O estudo das doenças infecciosas', 'O estudo do clima']],
+'Bioquímica e biologia molecular': [
+ ['Qual é a função das enzimas?', 'Acelerar reações químicas nos seres vivos', 'Armazenar informação genética', 'Isolar termicamente o corpo', 'Produzir luz'],
+ ['Em qual organela ocorre a síntese de proteínas?', 'Ribossomo', 'Núcleo', 'Membrana plasmática', 'Cloroplasto'],
+ ['Qual é o fluxo clássico da informação genética?', 'DNA, RNA, proteína', 'Proteína, RNA, DNA', 'RNA, lipídio, DNA', 'Proteína, DNA, glicose']],
+'Ciências oceânicas': [
+ ['Qual a principal causa das marés?', 'A atração gravitacional da Lua e do Sol', 'Os ventos alísios apenas', 'A rotação do núcleo da Terra', 'O sal da água do mar'],
+ ['Qual sal domina a salinidade da água do mar?', 'Cloreto de sódio', 'Carbonato de cálcio', 'Sulfato de cobre', 'Nitrato de potássio'],
+ ['O que é a termoclina?', 'Camada em que a temperatura da água muda rapidamente com a profundidade', 'Uma corrente superficial quente', 'Um tipo de onda de tempestade', 'Uma fossa oceânica']],
+'Fisiologia e biofísica': [
+ ['Qual órgão bombeia o sangue pelo corpo?', 'Coração', 'Fígado', 'Pulmão', 'Rim'],
+ ['O que é homeostase?', 'Manutenção do equilíbrio interno do organismo', 'Perda de peso rápida', 'Divisão do núcleo da célula', 'Produção de fósseis'],
+ ['Por que a difusão de gases ocorre nos alvéolos pulmonares?', 'Há diferença de concentração entre o ar e o sangue', 'Os alvéolos bombeiam gases com ATP', 'O ar é empurrado pelo fígado', 'O sangue não troca gases']],
+'Imunologia': [
+ ['Qual a função dos anticorpos?', 'Reconhecer e neutralizar antígenos', 'Transportar oxigênio', 'Digerir gorduras', 'Produzir hormônios da tireoide'],
+ ['Como uma vacina protege o organismo?', 'Estimula a memória imunológica sem causar a doença', 'Mata todos os vírus do ambiente', 'Substitui as células sanguíneas', 'Aumenta a temperatura do corpo permanentemente'],
+ ['Quais células produzem anticorpos?', 'Linfócitos B (plasmócitos)', 'Hemácias', 'Plaquetas', 'Neurônios']],
+'Microbiologia e parasitologia': [
+ ['Qual organismo causa a malária?', 'Plasmodium, transmitido por mosquito', 'Um vírus transmitido pelo ar', 'Uma bactéria da água', 'Um fungo do solo'],
+ ['Antibióticos agem contra qual tipo de microrganismo?', 'Bactérias', 'Vírus', 'Ácaros', 'Raios UV'],
+ ['O que é um hospedeiro definitivo?', 'Onde o parasito atinge a fase adulta ou sexuada', 'O local onde o parasito morre sempre', 'O vetor que apenas transporta ovos', 'Qualquer planta próxima']],
+'Farmacologia e toxicologia': [
+ ['O que estuda a farmacologia?', 'A ação dos fármacos no organismo', 'A estrutura dos astros', 'A composição das rochas', 'A construção de pontes'],
+ ['O que significa dose-resposta?', 'Relação entre a dose de uma substância e o efeito observado', 'Número de comprimidos na caixa', 'Horário de abertura da farmácia', 'Preço do medicamento'],
+ ['O que a toxicologia investiga?', 'Efeitos nocivos de substâncias sobre os seres vivos', 'Técnicas de pintura', 'Regras de gramática', 'Rotas de navegação']],
+'Ciência da computação': [
+ ['O que é um algoritmo?', 'Sequência finita de passos para resolver um problema', 'Um tipo de cabo de rede', 'Um componente de vídeo', 'Uma linguagem natural'],
+ ['Qual modelo teórico formalizou a ideia de computação?', 'Máquina de Turing', 'Lei de Ohm', 'Tabela periódica', 'Teorema do binômio'],
+ ['Qual a complexidade típica da busca binária em lista ordenada de n elementos?', 'O(log n)', 'O(n²)', 'O(n!)', 'O(2ⁿ)']],
+'Engenharia de minas': [
+ ['O que é a lavra?', 'A extração do minério da jazida', 'A venda do minério', 'A pintura das rochas', 'O transporte de água'],
+ ['O que é beneficiamento (tratamento) de minérios?', 'Processos que concentram o mineral de interesse', 'Escavação de túneis', 'Mapeamento por satélite', 'Perfuração de poços de petróleo'],
+ ['O que se faz na pesquisa mineral?', 'Localizar e avaliar depósitos minerais', 'Fabricar máquinas', 'Refinar petróleo', 'Medir a umidade do ar']],
+'Metalurgia e materiais': [
+ ['O aço é principalmente uma liga de ferro com qual elemento?', 'Carbono', 'Cobre', 'Chumbo', 'Mercúrio'],
+ ['O que é metalurgia extrativa?', 'Obtenção do metal a partir do minério', 'Pintura de metais', 'Corte de vidros', 'Reciclagem de papel'],
+ ['Qual destes é um material não metálico?', 'Cerâmica', 'Aço', 'Alumínio', 'Bronze']],
+'Engenharia química': [
+ ['O que é uma operação unitária?', 'Etapa básica de processo, como destilação ou filtração', 'Uma máquina de costura', 'Um tipo de contrato', 'Um software de planilhas'],
+ ['Qual processo separa líquidos por diferença de ponto de ebulição?', 'Destilação', 'Filtração', 'Decantação', 'Peneiração'],
+ ['Qual a função de um catalisador?', 'Acelerar uma reação sem ser consumido', 'Esfriar o reator', 'Medir pressão', 'Armazenar produto final']],
+'Engenharia sanitária': [
+ ['Qual etapa da estação de tratamento de água remove partículas por sedimentação?', 'Decantação', 'Fluoretação', 'Cloração', 'Captação'],
+ ['Para que serve a cloração da água?', 'Desinfetá-la', 'Adoçá-la', 'Colori-la', 'Aquecê-la'],
+ ['O que é saneamento básico?', 'Água potável, esgoto, resíduos e drenagem', 'Apenas coleta de lixo', 'Apenas energia elétrica', 'Apenas telefonia']],
+'Engenharia de produção': [
+ ['O que busca a pesquisa operacional?', 'Apoiar decisões ótimas com modelos matemáticos', 'Pintar fábricas', 'Escrever manuais de uso', 'Medir ruídos'],
+ ['O princípio just in time visa...', 'Produzir apenas o necessário, na hora certa', 'Estocar o máximo possível', 'Aumentar o desperdício', 'Reduzir a qualidade'],
+ ['O que é um gargalo de produção?', 'A etapa que limita a capacidade do processo', 'O local de entrega', 'Um tipo de embalagem', 'A etapa mais rápida']],
+'Engenharia nuclear': [
+ ['Qual processo ocorre em reatores nucleares comerciais?', 'Fissão nuclear', 'Fusão nuclear', 'Combustão do carvão', 'Eletrólise'],
+ ['Qual a função das barras de controle em um reator?', 'Absorver nêutrons para regular a reação', 'Aquecer a água diretamente', 'Gerar eletricidade', 'Armazenar combustível'],
+ ['Qual processo alimenta as estrelas, como o Sol?', 'Fusão nuclear', 'Fissão nuclear', 'Combustão química', 'Decaimento beta apenas']],
+'Engenharia de transportes': [
+ ['O que o planejamento de transportes estuda?', 'Demanda, rotas e infraestrutura para mover pessoas e cargas', 'Receitas culinárias', 'Moda e vestuário', 'Música clássica'],
+ ['Qual modal costuma ser mais eficiente para grandes cargas a longas distâncias?', 'Ferroviário ou aquaviário', 'Bicicleta', 'Helicóptero', 'Motocicleta'],
+ ['O que é um semáforo coordenado?', 'Sinais sincronizados para melhorar o fluxo de tráfego', 'Um radar de velocidade', 'Um sinal sonoro de ônibus', 'Uma placa de trânsito']],
+'Engenharia naval e oceânica': [
+ ['O que explica a flutuação de um navio?', 'Empuxo igual ao peso do volume de água deslocado', 'Ausência de gravidade', 'O vento nas velas apenas', 'A cor do casco'],
+ ['Para que serve o casco com formato hidrodinâmico?', 'Reduzir a resistência ao avanço na água', 'Aumentar o atrito', 'Reduzir o empuxo', 'Evitar o uso de motor'],
+ ['O que é uma plataforma offshore?', 'Estrutura no mar para exploração de petróleo e gás', 'Um tipo de porto seco', 'Uma ponte rodoviária', 'Um farol terrestre']],
+'Engenharia aeroespacial': [
+ ['Quais forças atuam em um avião em voo?', 'Sustentação, peso, tração e arrasto', 'Apenas peso e tração', 'Apenas arrasto', 'Magnetismo e atrito estático'],
+ ['Como funciona o princípio de propulsão de um foguete?', 'Ação e reação ao expelir gases em alta velocidade', 'Hélices empurram o ar', 'Velas captam vento solar sempre', 'Atração da Lua'],
+ ['O que é velocidade orbital?', 'Velocidade necessária para permanecer em órbita em torno de um corpo', 'Velocidade de decolagem do avião', 'Velocidade do som', 'Velocidade da luz']],
+'Engenharia biomédica': [
+ ['Qual equipamento usa campo magnético intenso para gerar imagens do corpo?', 'Ressonância magnética', 'Termômetro', 'Estetoscópio', 'Oxímetro de pulso apenas'],
+ ['O que é uma prótese?', 'Dispositivo que substitui parte do corpo ou sua função', 'Um tipo de vacina', 'Um medicamento oral', 'Uma dieta'],
+ ['O que é um marca-passo?', 'Dispositivo que regula o ritmo do coração', 'Um aparelho que mede pressão', 'Uma máscara de oxigênio', 'Um tipo de seringa']]
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = QUIZ;
 else root.NEXUS_QUIZ = QUIZ;
