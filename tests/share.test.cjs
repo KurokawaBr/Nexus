@@ -20,7 +20,7 @@ function createHarness(hash = '', overrides = {}) {
     atob, btoa, ITEMS: {}, SUG: {}, OUTF: [], ACCS: [], AURS: [], STL: {}, Promise, ...overrides,
   };
   vm.createContext(sandbox);
-  const names = ['base64UrlEncode', 'decodeSharedSnapshot', 'readSharedState', 'parseShareToken', 'fetchAliasSnapshot', 'unzipB64', 'unpackSnapshot', 'sugName'];
+  const names = ['base64UrlEncode', 'decodeSharedSnapshot', 'readSharedState', 'parseShareToken', 'fetchAliasSnapshot', 'unzipB64', 'packSnapshot', 'unpackSnapshot', 'sugName'];
   if (overrides.state) names.unshift('shareSnapshot', 'makeShareArtifact');
   vm.runInContext(`${names.map(extract).join('\n')}\nthis.api={${names.join(',')}};`, sandbox);
   return { api: sandbox.api, sandbox };
@@ -102,4 +102,45 @@ test('large share links preserve snapshots above 60k and more than 200 custom to
   const restored = await createHarness(`#share=${token}`).api.readSharedState();
   assert.equal(Object.keys(restored.rec).length, 252);
   assert.equal(restored.custom.length, 252);
+});
+
+test('compact snapshots preserve custom areas and their topic explanations', () => {
+  const area = { id: 'digital/custom/desenvolvimento-web', dom: 'digital', n: 'Desenvolvimento web', description: 'Criação de sites e serviços para a internet.' };
+  const topic = { id: `${area.id}/acessibilidade-web`, par: area.id, n: 'Acessibilidade web', what: 'Técnicas para permitir que mais pessoas usem sites.' };
+  const data = {
+    profile: { name: 'Perfil', av: { skin: 1, hair: 0, hc: 0, eyes: 0, outfit: 'astronaut', acc: 'none', aura: 'none' } },
+    records: { [topic.id]: { s: 'known', l: 3 } },
+    custom: [topic],
+    customAreas: [area],
+  };
+  const { api } = createHarness('', { STL: { k: 'known', l: 'learning', g: 'goal' } });
+  const restored = api.unpackSnapshot(api.packSnapshot(data));
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.customAreas)), [area]);
+  assert.equal(restored.custom[0].n, topic.n);
+  assert.equal(restored.custom[0].what, topic.what);
+  const decoded = api.decodeSharedSnapshot(restored);
+  assert.deepEqual(JSON.parse(JSON.stringify(decoded.customAreas)), [area]);
+  assert.equal(decoded.custom[0].par, area.id);
+  assert.equal(decoded.custom[0].what, topic.what);
+});
+
+test('share artifacts include only custom areas used by shared topics', () => {
+  const area = { id: 'natural/custom/botanica-urbana', dom: 'natural', n: 'Botânica urbana', description: 'Cultivo de plantas em cidades.' };
+  const topic = { id: `${area.id}/horta-em-varanda`, par: area.id, n: 'Horta em varanda', what: 'Cultivo de alimentos em espaços pequenos.' };
+  const state = {
+    profile: { name: 'Perfil', av: { skin: 1, hair: 0, hc: 0, eyes: 0, outfit: 'astronaut', acc: 'none', aura: 'none' } },
+    rec: { [topic.id]: { s: 'goal', l: 1 } },
+    custom: [topic],
+    customAreas: [area, { id: 'natural/custom/vazia', dom: 'natural', n: 'Vazia', description: '' }],
+    notes: { [topic.id]: 'privada' },
+  };
+  const ITEMS = {
+    [area.id]: { id: area.id, k: 'area', n: area.n },
+    [topic.id]: { id: topic.id, k: 'topic', par: area.id },
+  };
+  const { api } = createHarness('', { state, ITEMS });
+  const snapshot = api.makeShareArtifact().data;
+  assert.deepEqual(JSON.parse(JSON.stringify(snapshot.customAreas)), [area]);
+  assert.equal(snapshot.custom[0].what, topic.what);
+  assert.equal(JSON.stringify(snapshot).includes('privada'), false);
 });

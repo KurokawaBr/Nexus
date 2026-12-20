@@ -25,6 +25,13 @@ O Preview usa `server.js` na porta 3000, que serve os arquivos estáticos e a AP
 - Importar perfil (`#importDlg`): aceita arquivo JSON do botão "Baixar perfil JSON", conteúdo JSON colado, link `#share=…` ou link/código curto do mesmo site. Opções: substituir o perfil ou mesclar (o seu vence em conflito). Anotações nunca são alteradas. Em um link compartilhado, o botão "Salvar como meu perfil" usa o mesmo fluxo.
 - `startNexus` constrói o catálogo base antes de ler links, para reconhecer tópicos personalizados.
 
+## Atualização: descoberta local e quiz por nível
+- A descoberta sugere a área por correspondência local com o catálogo e palavras-chave; o usuário pode trocar o destino antes de adicionar. Nenhum tema digitado é enviado a uma API ou serviço de IA.
+- É possível criar uma área personalizada dentro de um domínio e adicionar tópicos próprios com explicações simples. Áreas, tópicos e explicações permanecem no navegador e são incluídos nos snapshots somente quando o tópico correspondente está mapeado.
+- Fichas de tópicos mostram explicações curadas quando disponíveis e, nos demais casos, um resumo contextual da área e do domínio; tópicos e áreas personalizados podem ter explicações próprias.
+- Os quizzes combinam o banco curado com perguntas locais sobre os tópicos do atlas, organizadas em cinco faixas. O nível pessoal seleciona perguntas próximas, e o usuário pode ajustar a faixa manualmente.
+- A codificação compacta de snapshots preserva áreas personalizadas e explicações sem invalidar links existentes.
+
 ## Atualização: links com o nome (`/#share=Douglas-B`)
 - `POST /api/aliases` cria ou atualiza o link a partir do nome do perfil ("Douglas B." vira `Douglas-B`); `GET /api/aliases/:alias` devolve o snapshot. A tabela `profile_aliases` vem de `migrations/002_profile_aliases.sql`, e `lib/migrate.cjs` agora aplica todas as migrações em ordem.
 - Cada navegador gera um segredo de dono (`nexus-share-id` no localStorage); o servidor guarda só o hash. Quem tem o segredo atualiza o mesmo link; outra pessoa com o mesmo nome recebe `Douglas-B-xxxx`. Ninguém sobrescreve o perfil de outro.

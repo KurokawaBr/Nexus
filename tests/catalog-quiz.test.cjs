@@ -14,9 +14,38 @@ function sliceConst(name, endMarker) {
   const end = src.indexOf(endMarker, start);
   return vm.runInNewContext(`(${src.slice(start + name.length + 7, end + endMarker.length - 1).replace(/;\s*$/, '')})`);
 }
+function extractFunction(name) {
+  const match = src.match(new RegExp(`function ${name}\\([^)]*\\)\\{[\\s\\S]*?\\n\\}`));
+  assert.ok(match, `${name} não encontrado em app.js`);
+  return match[0];
+}
 const RAW = sliceConst('RAW', '\n];');
 const SUG = sliceConst('SUG', '};');
+const AREA_HINTS = sliceConst('AREA_HINTS', '};');
 const areas = RAW.flatMap(d => d.a.map(([name, topics]) => ({ dom: d.id, name, topics: topics.split('|') })));
+
+function appHelpers() {
+  const build = extractFunction('build');
+  const areaTerms = extractFunction('areaTerms');
+  const qzList = extractFunction('qzList');
+  const classifyArea = extractFunction('classifyArea');
+  const qzQuestions = sliceConst('qzQuestions', ';');
+  const sandbox = {
+    RAW, BRN: [], SUG, AREA_HINTS, window: { NEXUS_QUIZ: QUIZ },
+    norm: s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(),
+    slug: s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(`${build}
+function poolAll(){return Object.values(ITEMS).filter(it=>it.k==='area').map(it=>({n:it.n,aid:it.id,dom:it.dom}))}
+${areaTerms}
+${qzList}
+${classifyArea}
+const qzQuestions=${qzQuestions};
+this.api={build,items:()=>ITEMS,qzList,qzQuestions,classifyArea};`, sandbox);
+  sandbox.api.build([], []);
+  return sandbox.api;
+}
 
 test('toda área do atlas tem um quiz e nenhum quiz está órfão', () => {
   const names = areas.map(a => a.name);
@@ -74,6 +103,39 @@ test('sugestões das áreas novas não se repetem nem duplicam tópicos do atlas
     for (const t of a.topics) assert.ok(!list.some(x => x.toLowerCase() === t.toLowerCase()), `${a.name}: "${t}" já está no atlas e também nas sugestões`);
   }
   for (const k of Object.keys(SUG)) assert.ok(areas.some(a => a.name === k), `SUG sem área: ${k}`);
+});
+
+test('descoberta classifica sugestões conhecidas localmente e permite áreas próprias', () => {
+  const api = appHelpers();
+  assert.equal(api.classifyArea('Python'), 'digital/programacao');
+  assert.equal(api.classifyArea('botânica'), 'natural/biologia');
+  assert.equal(api.classifyArea('zxqv termo sem correspondência'), null);
+
+  const area = { id: 'natural/custom/botanica-urbana', dom: 'natural', n: 'Botânica urbana', description: 'Cultivo de plantas em cidades.' };
+  const topic = { id: `${area.id}/horta-em-varanda`, par: area.id, n: 'Horta em varanda', what: 'Cultivo de alimentos em espaços pequenos.' };
+  api.build([topic], [area]);
+  const items = api.items();
+  assert.equal(items[area.id].k, 'area');
+  assert.equal(items[area.id].dom, 'natural');
+  assert.equal(items[topic.id].par, area.id);
+  assert.equal(items[topic.id].what, topic.what);
+});
+
+test('cada quiz oferece perguntas distribuídas pelos cinco níveis pessoais', () => {
+  const api = appHelpers();
+  for (const area of areas) {
+    const item = Object.values(api.items()).find(x => x.k === 'area' && x.n === area.name);
+    const questions = api.qzList(item.id);
+    assert.equal(questions.length, 5, `${area.name}: esperado quiz de 5 perguntas`);
+    assert.deepEqual(questions.map(x => x.level), [1, 2, 3, 4, 5], `${area.name}: níveis ausentes ou fora de ordem`);
+    assert.deepEqual(Array.from(api.qzQuestions(item.id, 1), x => x.level), [1, 2, 3]);
+    assert.equal(api.qzQuestions(item.id, 3).length, 5, `${area.name}: o nível intermediário deve incluir todos os níveis próximos`);
+    assert.deepEqual(Array.from(api.qzQuestions(item.id, 5), x => x.level), [3, 4, 5]);
+    for (const { q } of questions) {
+      assert.equal(q.length, 5);
+      assert.equal(new Set(q.slice(1)).size, 4, `${area.name}: alternativas repetidas em "${q[0]}"`);
+    }
+  }
 });
 
 test('o servidor entrega quiz-data.js e o index o carrega antes do app', async () => {

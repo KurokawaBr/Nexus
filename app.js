@@ -109,7 +109,7 @@ const BRN=[
 
 /* ===== Construção do índice ===== */
 let ITEMS,DOMS,DOM,BYN,BR;
-function build(custom){
+function build(custom,customAreas=[]){
  ITEMS={};DOMS=[];DOM={};BYN={};
  RAW.forEach(r=>{
   const d={id:r.id,k:'domain',n:r.n,sh:r.sh,c:r.c,cl:r.cl,f:r.f,rel:new Set(r.rel),dom:r.id,ch:[],areas:[],total:0,path:[r.n]};
@@ -120,7 +120,11 @@ function build(custom){
    tl.split('|').forEach(tn=>{const t={id:a.id+'/'+slug(tn),k:'topic',n:tn,dom:d.id,par:a.id,ch:[],path:[d.n,an,tn]};ITEMS[t.id]=t;a.ch.push(t.id);d.total++});
   });
  });
- (custom||[]).forEach(c=>{const a=ITEMS[c.par];if(a&&a.k==='area'&&!ITEMS[c.id]){const t={id:c.id,k:'topic',n:c.n,dom:a.dom,par:a.id,ch:[],path:[...a.path,c.n],custom:true};ITEMS[t.id]=t;a.ch.push(t.id);DOM[a.dom].total++}});
+ (customAreas||[]).forEach(c=>{const d=DOM[c.dom];if(d&&c.id===d.id+'/custom/'+slug(c.n)&&!ITEMS[c.id]){
+  const a={id:c.id,k:'area',n:c.n,dom:d.id,par:d.id,ch:[],path:[d.n,c.n],custom:true,description:c.description||''};
+  ITEMS[a.id]=a;d.ch.push(a.id);d.areas.push(a.id);
+ }});
+ (custom||[]).forEach(c=>{const a=ITEMS[c.par];if(a&&a.k==='area'&&!ITEMS[c.id]){const t={id:c.id,k:'topic',n:c.n,dom:a.dom,par:a.id,ch:[],path:[...a.path,c.n],custom:true,what:c.what||''};ITEMS[t.id]=t;a.ch.push(t.id);DOM[a.dom].total++}});
  DOMS.forEach(d=>d.rel.forEach(x=>DOM[x]&&DOM[x].rel.add(d.id)));
  Object.values(ITEMS).forEach(it=>{const k=norm(it.n);if(!(k in BYN))BYN[k]=it.id});
  BR=BRN.map(([n,d,A,B],i)=>({i,n,d,A:A.map(x=>BYN[norm(x)]).filter(Boolean),B:B.map(x=>BYN[norm(x)]).filter(Boolean)})).filter(b=>b.A.length&&b.B.length);
@@ -135,8 +139,8 @@ const ST={known:['Já conheço','✓'],learning:['Estou desenvolvendo','◐'],go
 let state,C;
 let readOnlyShared=false,lastShareArtifact=null,shareLoadError='';
 function demoRec(){const m={};[['Cálculo I','known',3],['Cálculo II','known',3],['Álgebra linear','known',2],['Geometria analítica','known',3],['Mecânica','known',3],['Lógica de programação','known',4],['Python','known',4],['Aprendizado de máquina','learning',1],['Probabilidade','learning',2],['Violão','learning',2],['Meditação','learning',2],['Cálculo III','goal',1],['Robótica','goal',1],['Sinais e sistemas','goal',1],['Neurociência','goal',1]].forEach(([n,s,l])=>{const id=BYN[norm(n)];if(id)m[id]={s,l,demo:1}});return m}
-function defState(){return{v:2,profile:{name:'Explorador',av:{...AVD}},rec:demoRec(),notes:{},custom:[],dis:[],seen:[],recent:[],quiz:{}}}
-function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2&&r.rec){r.profile=Object.assign({name:'Explorador'},r.profile);r.profile.av=Object.assign({...AVD},r.profile.av);return Object.assign({notes:{},custom:[],dis:[],seen:[],recent:[],quiz:{}},r)}}catch(e){}return null}
+function defState(){return{v:2,profile:{name:'Explorador',av:{...AVD}},rec:demoRec(),notes:{},custom:[],customAreas:[],dis:[],seen:[],recent:[],quiz:{}}}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.v===2&&r.rec){r.profile=Object.assign({name:'Explorador'},r.profile);r.profile.av=Object.assign({...AVD},r.profile.av);return Object.assign({notes:{},custom:[],customAreas:[],dis:[],seen:[],recent:[],quiz:{}},r)}}catch(e){}return null}
 function save(){if(readOnlyShared)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 const hasDemo=()=>Object.values(state.rec).some(r=>r.demo);
 
@@ -156,7 +160,8 @@ function calc(){
  let lit=0;bridges.forEach(b=>{if(b.st==='lit'){lit++;new Set([...b.A,...b.B].map(x=>ITEMS[x].dom)).forEach(d=>pts[d]+=40)}});
  const level=Math.floor(mapped/5)+1;
  let baseDone=0;for(const k in G){const bs=G[k].base.filter(x=>x[1]==='f').map(x=>BYN[norm(x[0])]).filter(Boolean);if(bs.length&&bs.every(id=>state.rec[id]&&state.rec[id].s==='known'))baseDone++}
- const qz=Object.values(state.quiz||{}),qDone=qz.length,qPerfect=qz.filter(x=>x.best>=x.n&&x.n>0).length;
+ const qz=Object.values(state.quiz||{}).map(x=>x&&x.levels?Object.values(x.levels):[x]);
+ const qDone=qz.filter(levels=>levels.some(x=>x&&x.n>0)).length,qPerfect=qz.filter(levels=>levels.some(x=>x&&x.best>=x.n&&x.n>0)).length;
  return{qDone,qPerfect,pts,mp,cnt,mapped,depth,maxl,deep:deep.size,bridges,lit,level,prog:(mapped%5)*20,xp:items+40*lit,baseDone,domMapped:DOMS.filter(d=>mp[d.id]>0).length}}
 function titleOf(){const t=DOMS.filter(d=>C.pts[d.id]>0).sort((a,b)=>C.pts[b.id]-C.pts[a.id]);
  if(!t.length)return'Explorador em início';if(t.length===1)return'Explorador de '+t[0].sh;return`Explorador de ${t[0].sh} e ${t[1].sh}`}
@@ -375,24 +380,79 @@ const SUG={
 'Sistema judiciário':'Direito processual|Tribunais superiores|Júri popular|Ministério Público|Defensoria Pública|Direito penal|Direito do trabalho|Direito internacional privado|Tribunal Penal Internacional|Corte Internacional de Justiça|Corte Interamericana de Direitos Humanos|Arbitragem|Tratados internacionais|Direito comparado',
 'Gramática':'Classes de palavras|Verbos e tempos verbais|Crase|Regência verbal|Colocação pronominal|Vozes verbais|Orações subordinadas|Figuras de linguagem|Gramática do inglês|Gramática do espanhol|Gramática do francês|Gramática do alemão|Vocabulário avançado|Pronúncia e fonética|Etimologia|Falsos cognatos',
 'Literatura':'Romantismo|Realismo e Naturalismo|Modernismo brasileiro|Barroco|Machado de Assis|Clarice Lispector|Guimarães Rosa|Fernando Pessoa|Camões|Shakespeare|Dante e a Divina Comédia|Cervantes|Literatura russa|Literatura latino-americana|Literatura africana de língua portuguesa|Literatura clássica greco-romana|Crônica e conto|Análise de obras'};
-const DISC={aid:'',q:'',sel:new Map(),as:'goal'};
+const DISC={aid:'',q:'',sel:new Map(),as:'goal',topic:'',manualAid:false};
 function poolAll(){const m=[];for(const id in ITEMS){const it=ITEMS[id];if(it.k==='area')m.push({n:it.n,aid:id,dom:it.dom})}return m}
+const AREA_HINTS={
+ 'Matemática':'equação|cálculo|álgebra|geometria|número|estatística|probabilidade|teorema',
+ 'Física':'força|energia|movimento|luz|onda|termodinâmica|eletromagnetismo',
+ 'Química':'molécula|reação química|elemento químico|substância|laboratório químico',
+ 'Biologia':'célula|gene|organismo|espécie|evolução|microbio|planta|animal',
+ 'Astronomia':'planeta|estrela|galáxia|universo|órbita|telescópio',
+ 'Geologia':'rocha|mineral|vulcão|tectônica|solo|terremoto',
+ 'Ecologia':'ecossistema|biodiversidade|conservação|habitat|espécie invasora',
+ 'Programação':'código|software|linguagem de programação|algoritmo|aplicativo|desenvolvimento web',
+ 'Sistemas e redes':'servidor|rede|internet|banco de dados|nuvem|cibersegurança|sistema operacional',
+ 'Inteligência artificial':'inteligência artificial|modelo de linguagem|aprendizado de máquina|rede neural',
+ 'Finanças':'investimento|orçamento|juros|ações|renda fixa|imposto|aposentadoria',
+ 'Culinária':'receita|cozinha|panificação|fermentação|alimento|confeitaria',
+ 'Idiomas':'idioma|língua|vocabulário|pronúncia|gramática|tradução',
+ 'Música':'instrumento musical|harmonia|melodia|ritmo|composição musical',
+ 'Design':'tipografia|interface|identidade visual|cores|design gráfico',
+ 'Psicologia':'emoção|memória|comportamento|atenção|cognição|autoconhecimento',
+ 'Condicionamento':'treino|exercício físico|corrida|musculação|mobilidade|alongamento'
+};
+function classifyArea(name){
+ const text=norm(name);if(!text)return null;
+ const areas=poolAll();
+ for(const a of areas){if(norm(a.n)===text)return a.aid}
+ const known=Object.values(ITEMS).find(it=>it.k==='topic'&&norm(it.n)===text);if(known)return known.par;
+ for(const a of areas){if((SUG[a.n]||'').split('|').some(n=>norm(n)===text))return a.aid}
+ const hints=Object.entries(AREA_HINTS).find(([,words])=>words.split('|').some(w=>text.includes(norm(w))));
+ if(hints){const a=areas.find(x=>x.n===hints[0]);if(a)return a.aid}
+ let best=null,score=0;
+ const words=text.split(/\s+/).filter(w=>w.length>3);
+ areas.forEach(a=>{
+  const hay=new Set(norm([a.n,ITEMS[a.aid].n,SUG[a.n]||''].join(' ')).split(/\s+/));
+  const n=words.filter(w=>hay.has(w)).length;
+  if(n>score){best=a.aid;score=n}
+ });
+ return score>=2?best:null;
+}
 function discPool(aid){
  const out=[],areas=poolAll().filter(a=>!aid||a.aid===aid);
  areas.forEach(a=>{const s=SUG[a.n];if(!s)return;s.split('|').forEach(n=>out.push({n,aid:a.aid}))});return out}
-function openDisc(aid){DISC.aid=aid||'';DISC.q='';DISC.sel=new Map();DISC.as='goal';
- const d=$('#disc'),ar=poolAll(),g={};ar.forEach(a=>{if(SUG[a.n])(g[a.dom]=g[a.dom]||[]).push(a)});
+function openDisc(aid){DISC.aid=aid||'';DISC.q='';DISC.sel=new Map();DISC.as='goal';DISC.topic='';DISC.manualAid=!!aid;
+ const d=$('#disc'),ar=poolAll(),g={},domain=DISC.aid&&ITEMS[DISC.aid]?ITEMS[DISC.aid].dom:DOMS[0].id;ar.forEach(a=>{(g[a.dom]=g[a.dom]||[]).push(a)});
  const opt=Object.keys(g).map(k=>`<optgroup label="${esc(DOM[k].n)}">${g[k].map(a=>`<option value="${a.aid}"${a.aid===DISC.aid?' selected':''}>${esc(a.n)}</option>`).join('')}</optgroup>`).join('');
  d.innerHTML=`<div class="dh"><h2 id="discT">Descobrir conhecimentos</h2><button class="btn sm" data-act="close" aria-label="Fechar">✕</button></div>
- <div class="db"><p class="mut" style="margin:0">Escolha uma área, veja as sugestões e marque só o que interessa. Nada é adicionado sem a sua escolha.</p>
+ <div class="db"><p class="mut" style="margin:0">As sugestões são calculadas localmente, sem IA externa ou chave. Confira a área sugerida, ajuste se preciso e marque só o que interessa.</p>
+ <label for="dtopic">Encontrar o lugar certo para um conhecimento</label><input id="dtopic" data-in="dtopic" class="inp" type="search" maxlength="80" placeholder="Digite um tema para sugerir a área">
+ <p id="dplace" class="mut" aria-live="polite" style="margin:0;font-size:.82rem"></p>
  <label class="mono mut" style="font-size:.74rem" for="dscope">ÁREA</label>
  <select id="dscope" data-in="dscope" class="inp"><option value=""${DISC.aid?'':' selected'}>Todas as áreas</option>${opt}</select>
  <input id="dq" data-in="dq" class="inp" type="search" maxlength="40" placeholder="Filtrar sugestões" aria-label="Filtrar sugestões" autocomplete="off">
  <div id="dlist" role="group" aria-label="Sugestões"></div>
- <div class="addf"><input id="dfree" class="inp" type="text" maxlength="120" placeholder="Não achou? Digite: Libras, ASL" aria-label="Adicionar outros, separados por vírgula"><button type="button" class="btn sm" data-act="discFree">Incluir</button></div>
+ <div class="addf"><input id="dfree" data-in="dfree" class="inp" type="text" maxlength="120" placeholder="Não achou? Digite: Libras, ASL" aria-label="Adicionar outros, separados por vírgula"><button type="button" class="btn sm" data-act="discFree">Incluir</button></div>
+ <label for="dfreeWhat">Explicação simples para o novo conhecimento (opcional)</label><textarea id="dfreeWhat" class="inp" maxlength="240" rows="2"></textarea>
  <div class="row"><label class="mono mut" style="font-size:.74rem" for="das">ADICIONAR COMO</label><select id="das" data-in="das" class="inp" style="width:auto"><option value="goal">Quero aprender</option><option value="learning">Estou aprendendo</option><option value="known">Já sei</option></select></div>
+ <details><summary class="btn sm">Criar uma nova área</summary><div class="box" style="display:grid;gap:8px">
+ <label for="dnewdom">Domínio</label><select id="dnewdom" class="inp">${DOMS.map(x=>`<option value="${x.id}"${x.id===domain?' selected':''}>${esc(x.n)}</option>`).join('')}</select>
+ <label for="dnewname">Nome da nova área</label><input id="dnewname" class="inp" maxlength="60" placeholder="Ex.: Botânica urbana">
+ <label for="dnewdesc">Explicação simples da área (opcional)</label><textarea id="dnewdesc" class="inp" maxlength="240" rows="2" placeholder="O que se estuda nessa área?"></textarea>
+ <label for="dnewtopic">Conhecimento para colocar nela (opcional)</label><input id="dnewtopic" class="inp" maxlength="50" placeholder="Ex.: Horta em pequenos espaços">
+ <label for="dnewwhat">Explicação simples desse conhecimento (opcional)</label><textarea id="dnewwhat" class="inp" maxlength="240" rows="2"></textarea>
+ <button type="button" class="btn pri" data-act="discAreaAdd">Criar área</button></div></details>
  <button class="btn pri" id="dadd" data-act="discAdd">Adicionar</button></div>`;
  discList();if(!d.open)d.showModal()}
+function discTarget(){
+ const place=$('#dplace'),scope=$('#dscope');if(!place)return;
+ const guessed=DISC.topic?classifyArea(DISC.topic):null;
+ if(!DISC.manualAid){DISC.aid=guessed||'';if(scope)scope.value=DISC.aid;const domain=$('#dnewdom');if(guessed&&domain)domain.value=ITEMS[guessed].dom;discList()}
+ if(DISC.topic&&DISC.manualAid&&DISC.aid)place.textContent=guessed&&guessed!==DISC.aid?`Destino escolhido: ${ITEMS[DISC.aid].path.join(' › ')}. Sugestão local: ${ITEMS[guessed].path.join(' › ')}.`:`Destino escolhido: ${ITEMS[DISC.aid].path.join(' › ')}.`;
+ else if(DISC.topic&&guessed)place.textContent=`Sugestão local: ${ITEMS[guessed].path.join(' › ')}. Você pode trocar a área antes de adicionar.`;
+ else if(DISC.topic)place.textContent='Não encontrei uma correspondência clara. Escolha uma área ou crie uma nova; o tema não sai deste dispositivo.';
+ else place.textContent='';
+}
 function discList(){const l=$('#dlist');if(!l)return;const q=norm(DISC.q);
  let pool=discPool(DISC.aid);const seen=new Set();pool=pool.filter(p=>{const k=p.aid+'/'+slug(p.n);if(seen.has(k))return false;seen.add(k);return true});
  const extra=[...DISC.sel.entries()].filter(([k,x])=>x.x&&(!DISC.aid||x.aid===DISC.aid));
@@ -403,17 +463,31 @@ function discList(){const l=$('#dlist');if(!l)return;const q=norm(DISC.q);
   h+=`<label class="chk"${have?' style="opacity:.5"':''}><input type="checkbox" data-in="dsel" data-k="${esc(k)}" data-aid="${p.aid}" data-n="${esc(p.n)}"${ck?' checked':''}${have?' disabled':''}><span>${esc(p.n)}${have?' <span class="mut" style="font-size:.78rem">(já no atlas)</span>':''}${DISC.aid?'':` <span class="mut" style="font-size:.78rem">· ${esc(ITEMS[p.aid].n)}</span>`}</span></label>`});
  l.innerHTML=h||'<p class="mut" style="padding:10px 0;margin:0">Nada por aqui. Inclua o seu abaixo.</p>';
  const n=DISC.sel.size,bt=$('#dadd');if(bt){bt.textContent=n?`Adicionar ${n} ao atlas`:'Adicionar';bt.disabled=!n}}
-function discFree(){const i=$('#dfree');if(!i)return;const aid=DISC.aid;
- if(!aid){toast('Escolha uma área primeiro.');return}
- i.value.split(',').map(s=>s.trim().slice(0,50)).filter(Boolean).forEach(n=>{const k=aid+'/'+slug(n);if(ITEMS[k]){toast(n+' já está no atlas.');return}
-  const inPool=discPool(aid).some(p=>slug(p.n)===slug(n));DISC.sel.set(k,{n,aid,x:!inPool})});
- i.value='';discList()}
+function discFree(){const i=$('#dfree');if(!i)return;const what=$('#dfreeWhat').value.trim().slice(0,240),input=i.value.trim()||DISC.topic;
+ input.split(',').map(s=>s.trim().slice(0,50)).filter(Boolean).forEach(n=>{const aid=DISC.manualAid&&DISC.aid?DISC.aid:classifyArea(n);if(!aid){toast('Não achei uma área provável para “'+n+'”. Escolha uma área ou crie uma nova.');return}
+  const k=aid+'/'+slug(n);if(ITEMS[k]){toast(n+' já está no atlas.');return}
+  const inPool=discPool(aid).some(p=>slug(p.n)===slug(n));DISC.sel.set(k,{n,aid,x:!inPool,what})});
+ i.value='';$('#dtopic').value='';DISC.topic='';$('#dplace').textContent='';$('#dfreeWhat').value='';discList()}
 function discAdd(){const arr=[...DISC.sel.entries()];if(!arr.length)return;let c=0,last='';
- arr.forEach(([k,x])=>{if(ITEMS[k])return;state.custom.push({id:k,par:x.aid,n:x.n});c++;last=x.aid});
- build(state.custom);
+ arr.forEach(([k,x])=>{if(ITEMS[k])return;state.custom.push({id:k,par:x.aid,n:x.n,what:x.what||''});c++;last=x.aid});
+ build(state.custom,state.customAreas);
  arr.forEach(([k])=>{if(ITEMS[k]&&!state.rec[k])state.rec[k]={s:DISC.as,l:1}});
  const ar=last?ITEMS[last]:null;if(ar){LIB.open[ar.dom]=true;LIB.open[last]=true}
  $('#disc').close();toast(c+(c===1?' conhecimento adicionado.':' conhecimentos adicionados.'));commit()}
+function discAreaAdd(){
+ const dom=$('#dnewdom').value,name=$('#dnewname').value.trim().slice(0,60),description=$('#dnewdesc').value.trim().slice(0,240),topic=$('#dnewtopic').value.trim().slice(0,50),what=$('#dnewwhat').value.trim().slice(0,240);
+ if(!DOM[dom]||!name||!slug(name)){toast('Informe um domínio e um nome válido para a área.');return}
+ if(DOM[dom].areas.some(id=>norm(ITEMS[id].n)===norm(name))){toast('Já existe uma área com esse nome nesse domínio.');return}
+ if(topic&&!slug(topic)){toast('Informe um nome válido para o conhecimento.');return}
+ const id=dom+'/custom/'+slug(name);
+ if(ITEMS[id]){toast('Essa área já existe nesse domínio.');return}
+ state.customAreas.push({id,dom,n:name,description});let topicId='';
+ if(topic){topicId=id+'/'+slug(topic);if(ITEMS[topicId]){state.customAreas.pop();toast('Esse conhecimento já existe nessa área.');return}
+  state.custom.push({id:topicId,par:id,n:topic,what});state.rec[topicId]={s:DISC.as,l:1}}
+ build(state.custom,state.customAreas);LIB.open[dom]=true;LIB.open[id]=true;$('#disc').close();
+ toast(topic?'Nova área e conhecimento adicionados.':'Nova área adicionada ao atlas.');commit();
+ if(topicId)openItem(topicId);
+}
 
 /* ===== Mapa: constelação, fluxograma e skill tree com subconstelações ===== */
 const MAP={mode:'const',path:[],pos:{},v:{k:1,x:0,y:0},nodes:[],edges:[],enter:1,fit:1,drag:null};
@@ -537,29 +611,63 @@ function mapUp(){if(MAP.path.length){MAP.path.pop();mapReset()}}
 function mapTo(id){const it=ITEMS[id];closeDlgs();MAP.path=it.k==='domain'?[id]:it.k==='area'?[it.dom,id]:[it.dom,it.par];MAP.pos={};MAP.fit=1;MAP.enter=1;go('mapa')}
 
 /* ===== Quiz por área (dados em quiz-data.js) ===== */
-const qzList=aid=>{const a=ITEMS[aid],Q=(typeof window!=='undefined'&&window.NEXUS_QUIZ)||{};return a&&Q[a.n]||[]};
+function areaTerms(aid){const a=ITEMS[aid];return a?(SUG[a.n]||a.ch.map(id=>ITEMS[id].n).join('|')).split('|').filter(Boolean):[]}
+function qzList(aid){
+ const a=ITEMS[aid],Q=(typeof window!=='undefined'&&window.NEXUS_QUIZ)||{},raw=a&&Q[a.n]||[];
+ // Curated questions anchor levels 1, 3 and 5; the local catalog fills levels 2 and 4.
+ const out=raw.map((q,i)=>({q,level:[1,3,5][i]||5}));
+ const own=areaTerms(aid),others=poolAll().filter(x=>x.aid!==aid).map(x=>areaTerms(x.aid)).filter(x=>x.length>=2);
+ const unique=(values,except)=>[...new Set(values.filter(x=>x&&x!==except))];
+ const distractors=unique(others.map(x=>x[0]),own[0]).slice(0,3);
+ if(own.length>=2&&distractors.length===3){
+  out.push({q:[`Qual destes conhecimentos também pertence à área “${a.n}”?`,own[0],...distractors],level:2});
+  const correct=`${own[0]} + ${own[1]}`,pairs=unique(others.map(x=>`${x[0]} + ${x[1]}`),correct).slice(0,3);
+  if(pairs.length===3)out.push({q:[`Qual par reúne dois conhecimentos da área “${a.n}”?`,correct,...pairs],level:4});
+ }
+ return out.sort((x,y)=>x.level-y.level);
+}
 function qzOpts(q){const o=q.slice(1).map((t,i)=>({t,ok:i===0}));let h=0;for(const ch of q[0])h=(h*31+ch.charCodeAt(0))>>>0;const r=h%o.length;return o.slice(r).concat(o.slice(0,r))}
-function qzState(aid){if(!UI.qz||UI.qz.id!==aid)UI.qz={id:aid,i:0,pick:-1,right:0,done:false};return UI.qz}
-function quizH(aid){const L=qzList(aid),a=ITEMS[aid];
+function quizLevel(aid){
+ if(UI.qlevel)return UI.qlevel;
+ const current=UI.cur&&ITEMS[UI.cur],r=current&&current.k==='topic'&&current.par===aid?state.rec[current.id]:null;
+ if(r&&r.s!=='goal')return r.l;
+ const levels=ITEMS[aid].ch.map(id=>state.rec[id]).filter(x=>x&&x.s!=='goal').map(x=>x.l);
+ return levels.length?Math.max(1,Math.round(levels.reduce((sum,n)=>sum+n,0)/levels.length)):1;
+}
+const qzQuestions=(aid,level=quizLevel(aid))=>qzList(aid).filter(x=>x.level>=Math.max(1,level-2)&&x.level<=Math.min(5,level+2));
+function qzState(aid){const level=quizLevel(aid);if(!UI.qz||UI.qz.id!==aid||UI.qz.level!==level)UI.qz={id:aid,level,i:0,pick:-1,right:0,done:false};return UI.qz}
+function quizH(aid){const level=quizLevel(aid),L=qzQuestions(aid,level),a=ITEMS[aid];
  if(!L.length)return`<div class="box">Ainda não há quiz para ${esc(a.n)}.</div>`;
- const z=qzState(aid),best=(state.quiz||{})[aid];
- const intro=`<div class="mut" style="font-size:.82rem">Quiz de ${esc(a.n)} · ${L.length} perguntas${best?` · seu melhor: ${best.best}/${best.n}`:''}</div>`;
- if(z.done){const ok=z.right===L.length,msg=ok?'Gabarito completo! Você domina o básico desta área.':z.right>=Math.ceil(L.length/2)?'Bom resultado. Que tal revisar o que errou?':'Vale estudar mais um pouco e tentar de novo.';
+ const z=qzState(aid),saved=(state.quiz||{})[aid]||{},best=saved.levels&&saved.levels[level]||saved;
+ const intro=`<div class="mut" style="font-size:.82rem">Quiz de ${esc(a.n)} · nível ${level} · ${L.length} perguntas próximas do seu nível${best&&best.n?` · seu melhor: ${best.best}/${best.n}`:''}</div>
+ <label class="mono mut" style="font-size:.74rem" for="qlevel">AJUSTAR NÍVEL DO QUIZ</label><select id="qlevel" data-in="qlevel" class="inp">${[1,2,3,4,5].map(i=>`<option value="${i}"${i===level?' selected':''}>Nível ${i}</option>`).join('')}</select>`;
+ if(z.done){const ok=z.right===L.length,msg=ok?'Você acertou todas as perguntas desse nível.':z.right>=Math.ceil(L.length/2)?'Bom resultado. Que tal revisar o que errou?':'Vale estudar mais um pouco e tentar de novo.';
   return`${intro}<div class="box"><b>Você acertou ${z.right} de ${L.length}</b><p style="margin:6px 0 0">${msg}</p></div><div class="row"><button class="btn pri" data-act="qretry" data-id="${aid}">Refazer</button></div>`}
- const q=L[z.i],opts=qzOpts(q),ans=z.pick>=0;
- return`${intro}<div class="box"><div class="mono mut" style="font-size:.74rem">PERGUNTA ${z.i+1} DE ${L.length}</div><p style="margin:6px 0 10px"><b>${esc(q[0])}</b></p>
+ const item=L[z.i],q=item.q,opts=qzOpts(q),ans=z.pick>=0;
+ return`${intro}<div class="box"><div class="mono mut" style="font-size:.74rem">PERGUNTA ${z.i+1} DE ${L.length} · NÍVEL ${item.level}</div><p style="margin:6px 0 10px"><b>${esc(q[0])}</b></p>
  <div class="grid" style="gap:8px" role="group" aria-label="Alternativas">${opts.map((o,i)=>`<button class="btn qopt${ans?(o.ok?' qok':i===z.pick?' qno':''):''}" data-act="qpick" data-id="${aid}" data-v="${i}"${ans?' disabled':''}>${esc(o.t)}</button>`).join('')}</div>
  ${ans?`<p aria-live="polite" style="margin:10px 0 0">${opts[z.pick].ok?'Correto!':'Não foi dessa vez. A resposta certa está destacada.'}</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="qnext" data-id="${aid}">${z.i+1>=L.length?'Ver resultado':'Próxima'}</button></div>`:''}</div>`}
-function qzPick(aid,i){const L=qzList(aid),z=qzState(aid);if(z.done||z.pick>=0||!L[z.i])return;z.pick=i;if(qzOpts(L[z.i])[i].ok)z.right++;dlgRender()}
-function qzNext(aid){const L=qzList(aid),z=qzState(aid);if(z.pick<0)return;z.pick=-1;z.i++;
- if(z.i>=L.length){z.done=true;z.i=L.length-1;state.quiz=state.quiz||{};const p=state.quiz[aid];state.quiz[aid]={best:Math.max(p?p.best:0,z.right),n:L.length};commit()}else dlgRender()}
-function qzRetry(aid){UI.qz={id:aid,i:0,pick:-1,right:0,done:false};dlgRender()}
+function qzPick(aid,i){const L=qzQuestions(aid),z=qzState(aid);if(z.done||z.pick>=0||!L[z.i])return;z.pick=i;if(qzOpts(L[z.i].q)[i].ok)z.right++;dlgRender()}
+function qzNext(aid){const L=qzQuestions(aid),z=qzState(aid);if(z.pick<0)return;z.pick=-1;z.i++;
+ if(z.i>=L.length){z.done=true;z.i=L.length-1;state.quiz=state.quiz||{};const saved=state.quiz[aid]||{},levels={...(saved.levels||{})},old=levels[z.level];levels[z.level]={best:Math.max(old?old.best:0,z.right),n:L.length};state.quiz[aid]={levels};commit()}else dlgRender()}
+function qzRetry(aid){UI.qz={id:aid,level:quizLevel(aid),i:0,pick:-1,right:0,done:false};dlgRender()}
 
 /* ===== Diálogos: item (inventário, antes de começar, ficha), ponte, avatar e busca ===== */
 function closeDlgs(){['dlg','avDlg','cmd','disc'].forEach(i=>{const d=$('#'+i);if(d.open)d.close()})}
-function openItem(id){const it=ITEMS[id];if(!it)return;UI.cur=id;UI.dtab='inv';UI.bridge=null;if(it.k==='topic')touchRecent(id);const d=$('#dlg');if($('#cmd').open)$('#cmd').close();dlgRender();if(!d.open)d.showModal()}
+function openItem(id){const it=ITEMS[id];if(!it)return;UI.cur=id;UI.dtab='inv';UI.bridge=null;UI.qlevel=null;UI.qz=null;if(it.k==='topic')touchRecent(id);const d=$('#dlg');if($('#cmd').open)$('#cmd').close();dlgRender();if(!d.open)d.showModal()}
 function openBridge(i){UI.bridge=i;UI.cur=null;dlgRender();const d=$('#dlg');if(!d.open)d.showModal()}
 const fichaH=d=>['O que é','O que desenvolve','Onde ajuda'].map((t,i)=>`<div class="box"><b>${t}</b><p style="margin:4px 0 0">${esc(d.f[i])}</p></div>`).join('');
+function topicWhat(it){
+ const g=gOf(it.id),a=ITEMS[it.par],d=DOM[it.dom];
+ if(g&&g.what)return g.what;
+ if(it.what)return it.what;
+ if(a&&a.description)return`“${it.n}” é um tema de ${a.n}. ${a.description}`;
+ return`“${it.n}” é um dos conhecimentos de ${a?a.n:'seu atlas'}. Em termos simples, estudar esse tema é entender seus conceitos e como eles aparecem em situações reais. Ele se conecta a ${d?d.f[0].toLowerCase():'outras áreas do conhecimento'}.`;
+}
+function topicWhy(it){
+ const g=gOf(it.id),a=ITEMS[it.par],d=DOM[it.dom];
+ return g&&g.why?g.why:(a&&a.description?`Ajuda a aprofundar ${a.n} e a organizar o que você aprende nessa área.`:d.f[2]);
+}
 function lvInfo(id,n){const g=gOf(id),r=state.rec[id],l=g?g.lv[n-1]:null,t=l?l[0]:GEN[n-1][0],can=l?l[1]:GEN[n-1][1],ex=l?l[2]:'';
  const nx=r&&r.s!=='goal'&&r.l===n&&n<5?(g?g.lv[n][1]:GEN[n][1]):'';
  return`<div class="box" id="lvinfo"><div class="mono" style="font-size:.74rem;color:var(--cy)">${g?'GUIA CURADO':'ESCALA GENÉRICA'} · NÍVEL ${n} · ${esc(t.toUpperCase())}</div><p style="margin:6px 0 0">Você consegue: ${esc(can)}</p>${ex?`<p class="mut" style="margin:4px 0 0">Exemplo: ${esc(ex)}</p>`:''}${nx?`<p style="margin:6px 0 0;color:var(--am)">Próximo desafio (nível ${n+1}): ${esc(nx)}</p>`:''}${g?'<p class="mut" style="font-size:.78rem;margin:6px 0 0">Os conteúdos variam conforme o curso e a instituição.</p>':''}</div>`}
@@ -567,9 +675,9 @@ function beforeH(id){const it=ITEMS[id],g=gOf(id),d=DOM[it.dom],r=state.rec[id];
  const base=g?g.base.map(([n,role])=>{const b=BYN[norm(n)],rr=b&&state.rec[b];return b?`<button class="bchip" data-act="open" data-id="${b}">${esc(n)} <span class="mono" style="font-size:.7rem">${role==='f'?'fundamento':'apoio'}${rr?' · '+ST[rr.s][1]:''}</span></button>`:`<span class="bchip">${esc(n)}</span>`}).join(''):ITEMS[it.par].ch.filter(x=>x!==id).slice(0,4).map(b=>`<button class="bchip" data-act="open" data-id="${b}">${esc(ITEMS[b].n)}</button>`).join('');
  const B=(t,x)=>`<div class="box"><b>${t}</b><p style="margin:4px 0 0">${esc(x)}</p></div>`;
  return`${g?'':`<div class="banner" style="margin:0">Ainda não há trilha curada para este tópico. Este é um roteiro geral.</div>`}
- ${B('O que é',g?g.what:`${it.n} faz parte de ${ITEMS[it.par].n}, em ${d.n}.`)}${B('Por que aprender',g?g.why:d.f[2])}
+ ${B('O que é',topicWhat(it))}${B('Por que aprender',topicWhy(it))}
  <div class="box"><b>${g?'Base necessária':'Vizinhos na mesma área'}</b><div style="margin-top:6px">${base||'<span class="mut">Sem pré-requisitos mapeados.</span>'}</div></div>
- ${B('Como é aprender',g?g.how:'Comece com um panorama curto, faça exercícios pequenos e registre seu nível aqui. O esforço varia muito entre pessoas e cursos.')}${B('Primeiro passo (cerca de 20 minutos)',g?g.first:'Leia um resumo introdutório e anote 3 perguntas que você quer responder.')}
+ ${B('Como é aprender',g?g.how:`Comece com exemplos simples de ${it.n}, pratique uma ideia de cada vez e registre seu nível. O ritmo depende da sua experiência e do assunto.`)}${B('Primeiro passo (cerca de 20 minutos)',g?g.first:`Procure uma introdução a ${it.n}, anote um exemplo do cotidiano e explique com suas palavras o que entendeu.`)}
  ${r?'':`<button class="btn pri" data-act="goal" data-id="${id}">Adicionar como objetivo</button>`}`}
 function dlgRender(){const dlg=$('#dlg');const a=document.activeElement,sig=a&&dlg.contains(a)&&a.dataset&&a.dataset.act?`[data-act="${a.dataset.act}"]${a.dataset.v!=null?`[data-v="${a.dataset.v}"]`:''}`:null;
  const X='<button class="btn sm" data-act="close" aria-label="Fechar">✕</button>';let h='';
@@ -578,7 +686,7 @@ function dlgRender(){const dlg=$('#dlg');const a=document.activeElement,sig=a&&d
  else{const id=UI.cur,it=ITEMS[id];if(!it)return;const d=DOM[it.dom],r=state.rec[id];
   const head=`<div class="dh"><div><div class="crumbs mut">${it.path.slice(0,-1).map(esc).join(' › ')||'Atlas'}</div><h2 id="dlgT">${esc(it.n)}</h2></div>${X}</div>`;
   if(it.k!=='topic'){const mp=it.k==='domain'?C.mp[id]:it.ch.filter(x=>state.rec[x]).length,tt=it.k==='domain'?d.total:it.ch.length;
-   h=head+`<div class="db">${fichaH(d)}<div class="box">Mapeados: <b>${mp}</b> de ${tt}${it.k==='domain'?` · Maestria: ${rankOf(C.pts[id])} (${C.pts[id]} pts)`:''}</div>${it.k==='area'&&!readOnlyShared?`<div class="box"><b>Quiz da área</b>${quizH(id)}</div>`:''}<div class="row"><button class="btn pri" data-act="mapTo" data-id="${id}">Explorar no mapa</button><button class="btn" data-act="libTo" data-id="${id}">Ver na biblioteca</button></div></div>`}
+   h=head+`<div class="db">${fichaH(d)}${it.k==='area'&&it.custom&&it.description?`<div class="box"><b>Sobre esta área</b><p style="margin:4px 0 0">${esc(it.description)}</p></div>`:''}<div class="box">Mapeados: <b>${mp}</b> de ${tt}${it.k==='domain'?` · Maestria: ${rankOf(C.pts[id])} (${C.pts[id]} pts)`:''}</div>${it.k==='area'&&!readOnlyShared?`<div class="box"><b>Quiz da área</b>${quizH(id)}</div>`:''}<div class="row"><button class="btn pri" data-act="mapTo" data-id="${id}">Explorar no mapa</button><button class="btn" data-act="libTo" data-id="${id}">Ver na biblioteca</button></div></div>`}
   else{const T=[['inv','Inventário'],['before','Antes de começar'],...(readOnlyShared?[]:[['quiz','Quiz']]),['ficha','Ficha']];let body='';
    if(UI.dtab==='inv')body=`<div class="row">${['known','learning','goal'].map(s=>`<button class="btn s-${s}" style="border-color:var(--sc)${r&&r.s===s?';background:rgba(255,255,255,.08)':''}" data-act="setS" data-id="${id}" data-v="${s}" aria-pressed="${!!r&&r.s===s}">${ST[s][1]} ${ST[s][0]}</button>`).join('')}${r?`<button class="btn sm" data-act="rmRec" data-id="${id}">Remover</button>`:''}${it.custom?`<button class="btn sm" data-act="delCustom" data-id="${id}">Excluir do atlas</button>`:''}</div>
     <div><div class="mono mut" style="font-size:.74rem;margin-bottom:6px">NÍVEL PESSOAL (1 A 5)</div><div class="row" role="group" aria-label="Nível pessoal">${[1,2,3,4,5].map(i=>`<button class="lvbtn${r&&r.s!=='goal'&&r.l>=i?' on':''}" data-act="setL" data-id="${id}" data-v="${i}" data-lv="${i}" aria-label="Nível ${i}">${i}</button>`).join('')}</div></div>
@@ -587,7 +695,7 @@ function dlgRender(){const dlg=$('#dlg');const a=document.activeElement,sig=a&&d
     <div class="row"><button class="btn" data-act="mapTo" data-id="${id}">Ver no mapa</button><button class="btn" data-act="libTo" data-id="${id}">Ver na biblioteca</button></div>`;
    else if(UI.dtab==='before')body=beforeH(id);
    else if(UI.dtab==='quiz')body=quizH(it.par);
-   else body=`<div class="mut" style="font-size:.82rem">Ficha do domínio ${esc(d.n)}. Este tópico ainda não tem resumo próprio.</div>${fichaH(d)}`;
+   else body=`<div class="box"><b>O que é</b><p style="margin:4px 0 0">${esc(topicWhat(it))}</p></div><div class="box"><b>Por que aprender</b><p style="margin:4px 0 0">${esc(topicWhy(it))}</p></div><div class="box"><b>Primeiro passo</b><p style="margin:4px 0 0">${esc(gOf(it.id)?.first||`Procure uma introdução a ${it.n}, anote um exemplo real e explique o que entendeu com suas palavras.`)}</p></div>${fichaH(d)}`;
    h=head+`<div class="dtabs" role="tablist">${T.map(([k,t])=>`<button role="tab" data-act="dtab" data-id="${k}" aria-selected="${UI.dtab===k}">${t}</button>`).join('')}</div><div class="db">${body}</div>`}}
  dlg.innerHTML=h;if(sig){const el=dlg.querySelector(sig);el&&el.focus()}}
 function openAv(){avRender();const d=$('#avDlg');if(!d.open)d.showModal()}
@@ -614,8 +722,9 @@ function shareSnapshot(){
  const records={};
  Object.keys(state.rec||{}).forEach(id=>{const r=state.rec[id];if(ITEMS[id]&&r&&['known','learning','goal'].includes(r.s))records[id]={s:r.s,l:Math.max(1,Math.min(5,Number(r.l)||1))}});
  const used=new Set(Object.keys(records));
- const custom=(state.custom||[]).filter(c=>used.has(c.id)).map(c=>({id:c.id,par:c.par,n:String(c.n||'').slice(0,50)}));
- return {version:1,profile:{name:String(state.profile.name||'Explorador').slice(0,30),av:{...state.profile.av}},records,custom};
+ const custom=(state.custom||[]).filter(c=>used.has(c.id)).map(c=>({id:c.id,par:c.par,n:String(c.n||'').slice(0,50),what:String(c.what||'').slice(0,240)}));
+ const customAreas=(state.customAreas||[]).filter(a=>[...used].some(id=>ITEMS[id]&&ITEMS[id].par===a.id)).map(a=>({id:a.id,dom:a.dom,n:String(a.n||'').slice(0,60),description:String(a.description||'').slice(0,240)}));
+ return {version:1,profile:{name:String(state.profile.name||'Explorador').slice(0,30),av:{...state.profile.av}},records,custom,customAreas};
 }
 function base64UrlEncode(text){
  const bytes=new TextEncoder().encode(text);let binary='';
@@ -633,9 +742,13 @@ function decodeSharedSnapshot(data){
  const src=data.profile.av&&typeof data.profile.av==='object'?data.profile.av:{};
  const num=(x,min,max,def)=>Number.isInteger(Number(x))&&Number(x)>=min&&Number(x)<=max?Number(x):def;
  const av={skin:num(src.skin,0,4,AVD.skin),hair:num(src.hair,0,4,AVD.hair),hc:num(src.hc,0,5,AVD.hc),eyes:num(src.eyes,0,2,AVD.eyes),outfit:['astronaut','botanist','alchemist','cyber'].includes(src.outfit)?src.outfit:AVD.outfit,acc:['none','glasses','phones','antenna','laurel'].includes(src.acc)?src.acc:AVD.acc,aura:['none','cyan','mint','magenta','amber'].includes(src.aura)?src.aura:AVD.aura};
- const custom=Array.isArray(data.custom)?data.custom.slice(0,1000).filter(c=>c&&typeof c.par==='string'&&typeof c.n==='string'&&c.n.trim()&&c.n.length<=50&&/^[a-z0-9/-]+$/.test(c.par)&&c.id===c.par+'/'+slug(c.n)).map(c=>({id:c.id,par:c.par,n:c.n.trim()})):[];
+ const customAreas=Array.isArray(data.customAreas)?data.customAreas.slice(0,200).filter(a=>a&&typeof a.dom==='string'&&typeof a.n==='string'&&a.n.trim()&&a.n.length<=60&&/^[a-z0-9-]+$/.test(a.dom)&&a.id===a.dom+'/custom/'+slug(a.n)).map(a=>({id:a.id,dom:a.dom,n:a.n.trim(),description:typeof a.description==='string'?a.description.slice(0,240):''})):[];
+ const custom=Array.isArray(data.custom)?data.custom.slice(0,1000).filter(c=>c&&typeof c.par==='string'&&typeof c.n==='string'&&c.n.trim()&&c.n.length<=50&&/^[a-z0-9/-]+$/.test(c.par)&&c.id===c.par+'/'+slug(c.n)).map(c=>({id:c.id,par:c.par,n:c.n.trim(),what:typeof c.what==='string'?c.what.slice(0,240):''})):[];
+ const validParents=new Set([...customAreas.map(a=>a.id)]);
+ custom.forEach(c=>{if(/^[a-z0-9-]+\/[a-z0-9-]+$/.test(c.par))validParents.add(c.par)});
+ const safeCustom=custom.filter(c=>validParents.has(c.par));
  const records={};if(data.records&&typeof data.records==='object')Object.entries(data.records).slice(0,2000).forEach(([id,r])=>{if(/^[a-z0-9/-]+$/.test(id)&&r&&['known','learning','goal'].includes(r.s))records[id]={s:r.s,l:num(r.l,1,5,1)}});
- return {v:2,profile:{name,av},rec:records,custom,notes:{},dis:[],seen:[],recent:[]};
+ return {v:2,profile:{name,av},rec:records,custom:safeCustom,customAreas,notes:{},dis:[],seen:[],recent:[]};
 }
 async function readSharedState(){
  const match=location.hash.match(/^#share=([A-Za-z0-9_.-]+)$/);if(!match)return null;
@@ -660,7 +773,7 @@ async function parseShareToken(token){
 }
 function unavailableSharedState(message){
  shareLoadError=message;
- return {v:2,profile:{name:'Link indisponível',av:{...AVD}},rec:{},custom:[],notes:{},dis:[],seen:[],recent:[]};
+ return {v:2,profile:{name:'Link indisponível',av:{...AVD}},rec:{},custom:[],customAreas:[],notes:{},dis:[],seen:[],recent:[]};
 }
 async function loadSharedState(){
  const legacy=await readSharedState();if(legacy)return legacy;
@@ -696,21 +809,23 @@ function sugName(id){const i=id.lastIndexOf('/'),par=ITEMS[id.slice(0,i)];if(!pa
 function packSnapshot(d){
  const g={},extra=[],av=d.profile.av;
  Object.entries(d.records).forEach(([k,v])=>{const i=k.lastIndexOf('/'),a=k.slice(0,i),sl=v.s[0]+v.l;((g[a]=g[a]||{})[sl]=g[a][sl]||[]).push(k.slice(i+1))});
- d.custom.forEach(c=>{if(sugName(c.id)!==c.n)extra.push('@'+c.id+'='+c.n.replace(/[\n\r]/g,' '))});
+ d.custom.forEach(c=>{if(sugName(c.id)!==c.n||c.what)extra.push('@'+[c.id,c.n,c.what||''].map(encodeURIComponent).join('='))});
+ (d.customAreas||[]).forEach(a=>extra.push('!'+[a.id,a.dom,a.n,a.description||''].map(encodeURIComponent).join('=')));
  const head=['1',String(d.profile.name).replace(/[\t\n\r]/g,' '),av.skin,av.hair,av.hc,av.eyes,OUTF.indexOf(av.outfit),ACCS.indexOf(av.acc),AURS.indexOf(av.aura)].join('\t');
  return [head,...Object.entries(g).map(([a,m])=>a+'|'+Object.entries(m).map(([sl,ls])=>sl+'='+ls.join(',')).join(';')),...extra].join('\n');
 }
 function unpackSnapshot(text){
  const lines=text.split('\n'),h=lines[0].split('\t');if(h[0]!=='1')return null;
- const records={},extras={};
+ const records={},extras={},customAreas=[];
  lines.slice(1).forEach(ln=>{if(!ln)return;
-  if(ln[0]==='@'){const j=ln.indexOf('=');if(j>1)extras[ln.slice(1,j)]=ln.slice(j+1);return}
+  if(ln[0]==='!'){const p=ln.slice(1).split('=');if(p.length===4){try{customAreas.push({id:decodeURIComponent(p[0]),dom:decodeURIComponent(p[1]),n:decodeURIComponent(p[2]),description:decodeURIComponent(p[3])})}catch(e){}}return}
+  if(ln[0]==='@'){const j=ln.indexOf('=');if(j>1){const p=ln.slice(j+1).split('=');try{extras[decodeURIComponent(ln.slice(1,j))]={n:decodeURIComponent(p[0]),what:decodeURIComponent(p[1]||'')}}catch(e){extras[ln.slice(1,j)]={n:ln.slice(j+1),what:''}}}return}
   const p=ln.indexOf('|');if(p<1)return;const a=ln.slice(0,p);
   ln.slice(p+1).split(';').forEach(grp=>{const e=grp.indexOf('='),sl=grp.slice(0,e),s=STL[sl[0]],l=+sl.slice(1);if(!s||!(l>=1&&l<=5))return;grp.slice(e+1).split(',').forEach(seg=>{if(seg)records[a+'/'+seg]={s,l}})});
  });
  const custom=[];
- Object.keys(records).forEach(id=>{const it=ITEMS[id];if(it&&!it.custom)return;const i=id.lastIndexOf('/'),name=extras[id]||sugName(id)||id.slice(i+1).replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());custom.push({id,par:id.slice(0,i),n:name.slice(0,50)})});
- return {version:1,profile:{name:h[1],av:{skin:+h[2],hair:+h[3],hc:+h[4],eyes:+h[5],outfit:OUTF[+h[6]],acc:ACCS[+h[7]],aura:AURS[+h[8]]}},records,custom};
+ Object.keys(records).forEach(id=>{const it=ITEMS[id];if(it&&!it.custom)return;const i=id.lastIndexOf('/'),extra=extras[id],name=extra?extra.n:sugName(id)||id.slice(i+1).replace(/-/g,' ').replace(/^./,c=>c.toUpperCase());custom.push({id,par:id.slice(0,i),n:name.slice(0,50),what:extra&&extra.what||''})});
+ return {version:1,profile:{name:h[1],av:{skin:+h[2],hair:+h[3],hc:+h[4],eyes:+h[5],outfit:OUTF[+h[6]],acc:ACCS[+h[7]],aura:AURS[+h[8]]}},records,custom,customAreas};
 }
 async function createShortShareLink(data){
  if(!shortApiDown){
@@ -817,7 +932,7 @@ function impShow(){
  const box=$('#impPrev'),r=$('#impReplace'),m=$('#impMerge');
  if(!IMP){box.hidden=true;r.disabled=m.disabled=true;return}
  const c={known:0,learning:0,goal:0};Object.values(IMP.rec).forEach(x=>{if(c[x.s]!=null)c[x.s]++});
- box.hidden=false;box.innerHTML=`<b>${esc(IMP.profile.name)}</b><span class="mut">${c.known} já conheço · ${c.learning} desenvolvendo · ${c.goal} quero aprender · ${IMP.custom.length} tópicos próprios</span>`;
+ box.hidden=false;box.innerHTML=`<b>${esc(IMP.profile.name)}</b><span class="mut">${c.known} já conheço · ${c.learning} desenvolvendo · ${c.goal} quero aprender · ${IMP.custom.length} tópicos próprios · ${(IMP.customAreas||[]).length} áreas próprias</span>`;
  r.disabled=m.disabled=false;
 }
 function openImport(pre){
@@ -833,18 +948,19 @@ function applyImport(mode){
  if(!IMP)return;
  const snap=IMP,local=readOnlyShared?(load()||defState()):state;
  const mine=Object.fromEntries(Object.entries(local.rec||{}).filter(([k,x])=>!x.demo));
- let profile,rec,custom;
- if(mode==='replace'){profile={name:snap.profile.name,av:{...snap.profile.av}};rec={...snap.rec};custom=[...snap.custom]}
+ let profile,rec,custom,customAreas;
+ if(mode==='replace'){profile={name:snap.profile.name,av:{...snap.profile.av}};rec={...snap.rec};custom=[...snap.custom];customAreas=[...(snap.customAreas||[])]}
  else{
-  profile=local.profile;rec={...snap.rec,...mine};custom=[...(local.custom||[])];
+  profile=local.profile;rec={...snap.rec,...mine};custom=[...(local.custom||[])];customAreas=[...(local.customAreas||[])];
   const ids=new Set(custom.map(c=>c.id));snap.custom.forEach(c=>{if(!ids.has(c.id))custom.push(c)});
+  const areaIds=new Set(customAreas.map(a=>a.id));(snap.customAreas||[]).forEach(a=>{if(!areaIds.has(a.id))customAreas.push(a)});
  }
- const next={...local,profile,rec,custom};
+ const next={...local,profile,rec,custom,customAreas};
  if(readOnlyShared){
   try{localStorage.setItem(KEY,JSON.stringify(next))}catch(e){toast('Este navegador não permitiu salvar o perfil.');return}
   location.href=(location.pathname.startsWith('/s/')?'/':location.href.split('#')[0])+'#perfil';location.reload();return;
  }
- build(next.custom);Object.keys(next.rec).forEach(id=>{if(!ITEMS[id])delete next.rec[id]});
+ build(next.custom,next.customAreas);Object.keys(next.rec).forEach(id=>{if(!ITEMS[id])delete next.rec[id]});
  state=next;C=calc();state.seen=ACH.filter(a=>a[3](C)).map(a=>a[0]);
  $('#importDlg').close();toast(mode==='replace'?'Perfil importado. Ele substituiu o seu.':'Perfil mesclado com o seu.');commit();
 }
@@ -881,25 +997,28 @@ document.addEventListener('click',e=>{
   case'mode':MAP.mode=id;mapReset();break;case'up':mapUp();break;case'fitmap':mapReset();break;
   case'zoom':zoomMap(id==='in'?1.2:1/1.2);break;
   case'crumb':if(id==='0')MAP.path=[];else MAP.path=MAP.path.slice(0,1);mapReset();break;
-  case'disc':openDisc(id);break;case'discAdd':discAdd();break;case'discFree':discFree();break;
-  case'delCustom':{state.custom=state.custom.filter(c=>c.id!==id);delete state.rec[id];delete state.notes[id];state.recent=state.recent.filter(x=>x!==id);build(state.custom);closeDlgs();toast('Removido do atlas.');commit();break}
+  case'disc':openDisc(id);break;case'discAdd':discAdd();break;case'discFree':discFree();break;case'discAreaAdd':discAreaAdd();break;
+  case'delCustom':{state.custom=state.custom.filter(c=>c.id!==id);delete state.rec[id];delete state.notes[id];state.recent=state.recent.filter(x=>x!==id);build(state.custom,state.customAreas);closeDlgs();toast('Removido do atlas.');commit();break}
   case'cmdgo':cmdGo(+id);break}});
 document.addEventListener('submit',e=>{if(readOnlyShared){e.preventDefault();return}const f=e.target.closest('[data-form="add"]');if(!f)return;e.preventDefault();
  const inp=f.querySelector('input'),n=inp.value.trim().slice(0,50);if(!n)return;const area=f.dataset.area,id=area+'/'+slug(n);
  if(ITEMS[id]){toast('Esse conhecimento já existe nesta área.');return}
- state.custom.push({id,par:area,n});build(state.custom);LIB.open[area]=true;toast('Adicionado: '+n);commit()});
+ state.custom.push({id,par:area,n});build(state.custom,state.customAreas);LIB.open[area]=true;toast('Adicionado: '+n);commit()});
 let noteT=0;
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.in;if(!k)return;if(readOnlyShared&&['name','note'].includes(k))return;
  if(k==='q'){LIB.q=t.value;render()}else if(k==='min'){LIB.min=+t.value;render()}
  else if(k==='name'){state.profile.name=t.value.slice(0,30);save()}
  else if(k==='note'){clearTimeout(noteT);noteT=setTimeout(()=>{if(UI.cur){state.notes[UI.cur]=t.value;save()}},300)}
  else if(k==='cmd'){CM.i=0;cmdList(t.value)}
- else if(k==='dq'){DISC.q=t.value;discList()}});
+ else if(k==='dq'){DISC.q=t.value;discList()}
+ else if(k==='dtopic'){DISC.topic=t.value;discTarget()}
+ else if(k==='dfree'){DISC.topic=t.value.split(',')[0];discTarget()}});
 document.addEventListener('change',e=>{
  if(e.target.id==='impFile'){const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>600000){IMP=null;impShow();$('#impMsg').textContent='Arquivo grande demais para ser um perfil do Nexus.';return}f.text().then(impLoad).catch(()=>{$('#impMsg').textContent='Não foi possível ler o arquivo.'});return}
  const t=e.target,k=t.dataset&&t.dataset.in;if(!k)return;
  if(k==='min'){LIB.min=+t.value;render()}
- else if(k==='dscope'){DISC.aid=t.value;DISC.q='';const q=$('#dq');if(q)q.value='';discList()}
+ else if(k==='qlevel'){UI.qlevel=+t.value;UI.qz=null;dlgRender()}
+ else if(k==='dscope'){DISC.aid=t.value;DISC.manualAid=!!t.value;DISC.q='';const q=$('#dq');if(q)q.value='';discList();discTarget()}
  else if(k==='das')DISC.as=t.value;
  else if(k==='dsel'){if(t.checked)DISC.sel.set(t.dataset.k,{n:t.dataset.n,aid:t.dataset.aid,x:DISC.sel.has(t.dataset.k)?DISC.sel.get(t.dataset.k).x:false});else DISC.sel.delete(t.dataset.k);
   const n=DISC.sel.size,b=$('#dadd');if(b){b.textContent=n?`Adicionar ${n} ao atlas`:'Adicionar';b.disabled=!n}}});
@@ -919,11 +1038,12 @@ $('#dlg').addEventListener('close',()=>{UI.cur=null;UI.bridge=null});
 
 /* ===== Início ===== */
 async function startNexus(){
-build([]);
+build([],[]);
 const sharedState=await loadSharedState();readOnlyShared=!!sharedState;const saved=sharedState||load();
+const safeAreas=(saved&&Array.isArray(saved.customAreas)?saved.customAreas:[]).filter(a=>a&&typeof a.dom==='string'&&typeof a.n==='string'&&a.id===a.dom+'/custom/'+slug(a.n));
 const safeCustom=(saved&&Array.isArray(saved.custom)?saved.custom:[]).filter(c=>c&&typeof c.par==='string'&&typeof c.n==='string'&&c.id===c.par+'/'+slug(c.n));
-build(safeCustom);
-if(sharedState){sharedState.custom=safeCustom.filter(c=>ITEMS[c.id]&&ITEMS[c.id].custom);const safeRecords={};Object.entries(sharedState.rec||{}).forEach(([id,r])=>{if(ITEMS[id]&&r&&['known','learning','goal'].includes(r.s))safeRecords[id]=r});sharedState.rec=safeRecords}
+build(safeCustom,safeAreas);
+if(sharedState){sharedState.customAreas=safeAreas.filter(a=>ITEMS[a.id]&&ITEMS[a.id].custom);sharedState.custom=safeCustom.filter(c=>ITEMS[c.id]&&ITEMS[c.id].custom);const safeRecords={};Object.entries(sharedState.rec||{}).forEach(([id,r])=>{if(ITEMS[id]&&r&&['known','learning','goal'].includes(r.s))safeRecords[id]=r});sharedState.rec=safeRecords}
 state=saved||defState();C=calc();
 if(!saved)state.seen=ACH.filter(a=>a[3](C)).map(a=>a[0]);
 {const h=location.hash.slice(1);go(!readOnlyShared&&TABN[h]?h:'perfil')}
