@@ -108,7 +108,8 @@ test('sugestões das áreas novas não se repetem nem duplicam tópicos do atlas
 test('descoberta classifica sugestões conhecidas localmente e permite áreas próprias', () => {
   const api = appHelpers();
   assert.equal(api.classifyArea('Python'), 'digital/programacao');
-  assert.equal(api.classifyArea('botânica'), 'natural/biologia');
+  assert.equal(api.classifyArea('botânica'), 'natural/botanica');
+  assert.equal(api.classifyArea('dengue'), api.classifyArea('dengue'));
   assert.equal(api.classifyArea('zxqv termo sem correspondência'), null);
 
   const area = { id: 'natural/custom/botanica-urbana', dom: 'natural', n: 'Botânica urbana', description: 'Cultivo de plantas em cidades.' };
@@ -149,4 +150,15 @@ test('o servidor entrega quiz-data.js e o index o carrega antes do app', async (
   } finally { server.close(); }
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.ok(html.indexOf('quiz-data.js') > 0 && html.indexOf('quiz-data.js') < html.indexOf('app.js'));
+});
+
+test('as áreas da classificação de conhecimento (exatas, biológicas e engenharias) estão no atlas', () => {
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const have = new Set(areas.flatMap(a => [a.name, ...a.topics]).map(norm));
+  const need = ['Geometria e topologia', 'Astrofísica estelar', 'Física nuclear', 'Química analítica', 'Geofísica', 'Oceanografia biológica',
+    'Genética vegetal', 'Paleobotânica', 'Zoologia aplicada', 'Histologia', 'Enzimologia', 'Fisiologia do esforço', 'Imunogenética',
+    'Helmintologia de parasitos', 'Toxicologia', 'Teoria da computação', 'Lavra', 'Metalurgia física', 'Tecnologia química',
+    'Tratamento de águas', 'Engenharia econômica', 'Fusão controlada', 'Operações de transportes', 'Máquinas marítimas',
+    'Propulsão aeroespacial', 'Bioengenharia', 'Geotecnia', 'Telecomunicações', 'Processos de fabricação'];
+  for (const n of need) assert.ok(have.has(norm(n)), `faltou ${n}`);
 });
