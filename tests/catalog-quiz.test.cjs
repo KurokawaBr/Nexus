@@ -162,3 +162,16 @@ test('as áreas da classificação de conhecimento (exatas, biológicas e engenh
     'Propulsão aeroespacial', 'Bioengenharia', 'Geotecnia', 'Telecomunicações', 'Processos de fabricação'];
   for (const n of need) assert.ok(have.has(norm(n)), `faltou ${n}`);
 });
+
+test('as áreas da classificação de conhecimento (saúde, agrárias, sociais, humanas, linguística e artes) estão no atlas', () => {
+  const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const have = new Set(areas.flatMap(a => [a.name, ...a.topics]).map(norm));
+  const need = ['Clínica médica', 'Psiquiatria', 'Odontologia', 'Ortodontia', 'Endodontia', 'Farmacognosia', 'Enfermagem obstétrica', 'Dietética',
+    'Fonoaudiologia', 'Fisioterapia', 'Educação física', 'Agronomia', 'Fitossanidade', 'Silvicultura', 'Engenharia agrícola', 'Zootecnia',
+    'Medicina veterinária', 'Aquicultura', 'Ciência e tecnologia de alimentos', 'Direito público', 'Administração', 'Economia internacional',
+    'Paisagismo', 'Planejamento urbano e regional', 'Demografia', 'Biblioteconomia', 'Arquivologia', 'Museologia', 'Jornalismo e editoração',
+    'Desenho industrial', 'Turismo', 'História da filosofia', 'Sociologia urbana', 'Arqueologia pré-histórica', 'Geografia humana',
+    'Psicologia experimental', 'Teologia sistemática', 'Sociolinguística e dialetologia', 'Línguas clássicas', 'Literatura comparada',
+    'Cerâmica', 'Dramaturgia', 'Engenharia têxtil', 'Engenharia cartográfica', 'Ciências atuariais', 'Diplomacia'];
+  for (const n of need) assert.ok(have.has(norm(n)), `faltou ${n}`);
+});

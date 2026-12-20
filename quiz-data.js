@@ -366,7 +366,104 @@ const QUIZ = {
 'Engenharia biomédica': [
  ['Qual equipamento usa campo magnético intenso para gerar imagens do corpo?', 'Ressonância magnética', 'Termômetro', 'Estetoscópio', 'Oxímetro de pulso apenas'],
  ['O que é uma prótese?', 'Dispositivo que substitui parte do corpo ou sua função', 'Um tipo de vacina', 'Um medicamento oral', 'Uma dieta'],
- ['O que é um marca-passo?', 'Dispositivo que regula o ritmo do coração', 'Um aparelho que mede pressão', 'Uma máscara de oxigênio', 'Um tipo de seringa']]
+ ['O que é um marca-passo?', 'Dispositivo que regula o ritmo do coração', 'Um aparelho que mede pressão', 'Uma máscara de oxigênio', 'Um tipo de seringa']],
+'Odontologia': [
+ ['Qual especialidade corrige o alinhamento dos dentes e da mordida?', 'Ortodontia', 'Endodontia', 'Periodontia', 'Odontopediatria'],
+ ['O tratamento de canal é feito por qual especialidade?', 'Endodontia', 'Ortodontia', 'Periodontia', 'Radiologia odontológica'],
+ ['Qual é o tecido mais mineralizado do corpo humano, presente na coroa dos dentes?', 'Esmalte', 'Dentina', 'Cemento', 'Polpa']],
+'Fonoaudiologia e reabilitação': [
+ ['Qual profissional trabalha com distúrbios da fala, da voz e da audição?', 'Fonoaudiólogo', 'Podólogo', 'Optometrista', 'Nutricionista'],
+ ['Qual profissional ajuda a pessoa a recuperar autonomia em atividades diárias, como vestir-se e cozinhar?', 'Terapeuta ocupacional', 'Fonoaudiólogo', 'Radiologista', 'Nutricionista'],
+ ['O que a fisioterapia usa para recuperar a função motora?', 'Exercícios e recursos físicos, como calor, eletricidade e movimento', 'Antibióticos injetáveis', 'Cirurgias a laser', 'Dietas hipocalóricas']],
+'Medicina veterinária': [
+ ['Qual vacina previne a raiva em cães e gatos?', 'Antirrábica', 'Tríplice viral', 'BCG', 'Hepatite B'],
+ ['A inspeção de produtos de origem animal fiscaliza o quê?', 'A sanidade e a qualidade de carne, leite, ovos e pescado', 'A velocidade de veículos de transporte', 'A temperatura dos oceanos', 'A genética de plantas'],
+ ['O que é uma zoonose?', 'Doença transmissível entre animais e seres humanos', 'Doença que afeta apenas plantas', 'Distúrbio genético exclusivo de aves', 'Deficiência vitamínica de ruminantes']],
+'Zootecnia': [
+ ['O que a zootecnia estuda?', 'A criação e a produção de animais domésticos', 'O comportamento das estrelas', 'A formação das rochas', 'O cultivo de fungos em laboratório'],
+ ['Quais animais são ruminantes?', 'Bovinos, ovinos e caprinos', 'Galinhas, patos e perus', 'Cavalos, jumentos e zebras', 'Porcos, javalis e cutias'],
+ ['A que se dedica a forragicultura?', 'Às plantas usadas na alimentação animal, como pastagens', 'Às raças de cães de guarda', 'Às técnicas de abate', 'Ao tratamento de água potável']],
+'Agronomia': [
+ ['O que a ciência do solo estuda?', 'Formação, composição e fertilidade dos solos', 'Órbitas de satélites', 'Correntes oceânicas', 'Estruturas de pontes'],
+ ['O que é fitossanidade?', 'O cuidado com a saúde das plantas, controlando pragas e doenças', 'O estudo de fósseis vegetais', 'A classificação de nuvens', 'A poda de plantas ornamentais'],
+ ['O que é rotação de culturas?', 'Alternar espécies cultivadas na mesma área ao longo das safras', 'Plantar a mesma espécie todos os anos', 'Irrigar apenas à noite', 'Queimar a palha após a colheita']],
+'Ciências florestais': [
+ ['O que é silvicultura?', 'O cultivo e o manejo de florestas', 'A criação de peixes', 'O estudo de cavernas', 'A fabricação de vidro'],
+ ['O que caracteriza o manejo florestal sustentável?', 'Explorar a floresta de modo a permitir sua regeneração', 'Cortar toda a área de uma só vez', 'Substituir a floresta por pasto', 'Queimar a área para limpá-la'],
+ ['Qual é uma fonte de energia de biomassa florestal?', 'Lenha e resíduos de madeira', 'Urânio enriquecido', 'Vento de altitude', 'Calor do manto terrestre']],
+'Pesca e aquicultura': [
+ ['O que é aquicultura?', 'A criação de organismos aquáticos, como peixes e camarões', 'A caça de aves migratórias', 'A mineração em leitos de rio', 'O estudo de geleiras'],
+ ['O que é o período de defeso na pesca?', 'Época em que a pesca é proibida para proteger a reprodução das espécies', 'Temporada de maior captura', 'Taxa cobrada sobre barcos', 'Tipo de rede de arrasto'],
+ ['Rios, lagos e represas fazem parte de qual categoria de recursos pesqueiros?', 'Águas interiores', 'Marinhos', 'Oceânicos', 'Polares']],
+'Engenharia agrícola': [
+ ['Quais máquinas fazem parte da mecanização agrícola?', 'Tratores e colheitadeiras', 'Teares e prensas têxteis', 'Guindastes portuários', 'Aceleradores de partículas'],
+ ['Como funciona a irrigação por gotejamento?', 'Aplica a água em pequenas gotas, direto na região das raízes', 'Lança jatos de alta pressão sobre toda a área', 'Inunda o campo por completo', 'Espalha neblina sobre as folhas'],
+ ['O que é energização rural?', 'Levar energia elétrica e outras fontes ao campo', 'Aumentar a vitamina das rações', 'Medir a radiação solar na lavoura', 'Reduzir a velocidade dos tratores']],
+'Ciência e tecnologia de alimentos': [
+ ['Qual técnica usa calor para reduzir microrganismos no leite?', 'Pasteurização', 'Destilação', 'Decantação', 'Torrefação'],
+ ['Para que serve uma embalagem a vácuo?', 'Retirar o ar para retardar a deterioração do alimento', 'Aumentar o oxigênio no interior', 'Acelerar a fermentação', 'Dissolver o sal'],
+ ['O que a análise sensorial avalia em um alimento?', 'Aparência, aroma, sabor e textura percebidos pelos sentidos', 'Somente o valor calórico por calorimetria', 'A rede elétrica da fábrica', 'O preço no mercado']],
+'Engenharias especializadas': [
+ ['O que a engenharia cartográfica produz?', 'Mapas e cartas a partir de medições do terreno', 'Circuitos integrados', 'Tecidos técnicos', 'Combustíveis'],
+ ['Quais áreas a mecatrônica combina?', 'Mecânica, eletrônica e computação', 'Química, botânica e geologia', 'Direito, economia e história', 'Música, dança e teatro'],
+ ['Qual engenheiro faz a medição e a demarcação de terrenos?', 'Engenheiro de agrimensura', 'Engenheiro têxtil', 'Atuário', 'Bibliotecário']],
+'Ciência jurídica': [
+ ['Qual ramo do direito regula as relações entre o Estado e os cidadãos?', 'Direito público', 'Direito privado', 'Direito de família', 'Direito de vizinhança'],
+ ['O Código Civil pertence a qual ramo do direito?', 'Direito privado', 'Direito penal', 'Direito tributário', 'Direito eleitoral'],
+ ['Qual destes é um ramo do direito público?', 'Direito constitucional', 'Direito civil', 'Direito comercial', 'Direito de família']],
+'Administração': [
+ ['Qual função administrativa define metas e os meios para alcançá-las?', 'Planejamento', 'Auditoria', 'Depreciação', 'Franquia'],
+ ['O que a administração pública gerencia?', 'Recursos e serviços do Estado em benefício da população', 'Apenas lucros de empresas privadas', 'Somente contratos entre empresas', 'Fundos de investimento'],
+ ['O que é um organograma?', 'Diagrama que representa a estrutura hierárquica de uma organização', 'Planilha de impostos', 'Contrato de trabalho', 'Balanço patrimonial']],
+'Planejamento urbano e regional': [
+ ['O que é um plano diretor?', 'Instrumento que orienta o desenvolvimento e a ocupação de um município', 'Mapa de rotas de ônibus', 'Lista de impostos municipais', 'Cadastro de moradores'],
+ ['Para que serve o zoneamento urbano?', 'Definir os usos permitidos em cada parte da cidade', 'Medir a altitude das montanhas', 'Contar os habitantes', 'Calcular a tarifa de energia'],
+ ['Qual serviço urbano costuma ser responsabilidade do município?', 'Coleta de lixo e limpeza urbana', 'Emissão de passaportes', 'Controle do espaço aéreo', 'Cunhagem de moedas']],
+'Demografia': [
+ ['O que a demografia estuda?', 'Populações: tamanho, distribuição e dinâmica', 'A estrutura dos átomos', 'O movimento das placas tectônicas', 'A formação das palavras'],
+ ['Quais componentes explicam a variação de uma população?', 'Natalidade, mortalidade e migração', 'Renda, consumo e poupança', 'Clima, relevo e vegetação', 'Idade, peso e altura'],
+ ['O que uma pirâmide etária mostra?', 'A distribuição da população por idade e sexo', 'O PIB por região', 'A altitude dos municípios', 'Os partidos mais votados']],
+'Sociologia e ciências sociais': [
+ ['Qual sociólogo francês escreveu "O Suicídio"?', 'Émile Durkheim', 'Charles Darwin', 'Sigmund Freud', 'Isaac Newton'],
+ ['O que a sociologia urbana estuda?', 'As relações sociais e os problemas das cidades', 'Apenas a arquitetura dos prédios', 'A fauna das florestas', 'O funcionamento dos vulcões'],
+ ['Qual abordagem de Max Weber busca compreender o sentido que as pessoas dão às suas ações?', 'Sociologia compreensiva', 'Materialismo dialético', 'Positivismo de Comte', 'Fato social de Durkheim']],
+'Antropologia e arqueologia': [
+ ['O que a arqueologia estuda?', 'Sociedades do passado a partir de vestígios materiais', 'Estrelas distantes', 'Doenças infecciosas', 'Mercados financeiros'],
+ ['Qual método a antropologia usa para conhecer uma cultura convivendo com ela?', 'Pesquisa etnográfica, com observação participante', 'Sismografia', 'Cromatografia', 'Auditoria contábil'],
+ ['Qual antropólogo escreveu "Tristes Trópicos"?', 'Claude Lévi-Strauss', 'Bronisław Malinowski', 'Franz Boas', 'Gilberto Freyre']],
+'Geografia': [
+ ['O que estuda a geografia humana?', 'A relação entre as sociedades e o espaço que ocupam', 'As camadas internas da Terra', 'A composição química do ar', 'A órbita dos planetas'],
+ ['O que é a escala de um mapa?', 'A relação entre a distância no mapa e a distância real', 'A altura do relevo', 'O tamanho da legenda', 'O número de cores usadas'],
+ ['O que é uma região na geografia regional?', 'Um recorte do espaço com características comuns que o distinguem de outros', 'Sempre um estado político', 'Qualquer área com mais de 1 milhão de habitantes', 'Apenas um bioma']],
+'Economia doméstica e turismo': [
+ ['O que o turismo envolve?', 'Deslocamentos e atividades de pessoas fora de seu local habitual, por lazer ou negócios', 'Somente o transporte de cargas', 'Apenas hotelaria de luxo', 'A extração de minérios'],
+ ['O que é hospitalidade no turismo?', 'O acolhimento ao visitante em hospedagem, alimentação e serviços', 'A doação de remédios', 'A cobrança de taxas aduaneiras', 'A medição de ruído urbano'],
+ ['Qual é o foco da economia doméstica?', 'Gestão de recursos, consumo e bem-estar da família', 'Comércio entre países', 'Política monetária', 'Planejamento de rodovias']],
+'Teologia': [
+ ['O que estuda a teologia?', 'Questões sobre Deus e o sagrado a partir de uma tradição religiosa', 'Fósseis de dinossauros', 'Contratos comerciais', 'Estruturas de pontes'],
+ ['O que a teologia moral aborda?', 'Princípios de conduta e ética à luz de uma fé', 'A formação de montanhas', 'O cálculo de juros', 'As técnicas de canto'],
+ ['Qual ramo da teologia organiza de forma sistemática as doutrinas de uma religião?', 'Teologia sistemática', 'Teologia pastoral', 'Teologia moral', 'História da teologia']],
+'Ciência da informação': [
+ ['Qual profissional organiza e gerencia acervos de livros e outros documentos?', 'Bibliotecário', 'Cartógrafo', 'Atuário', 'Perito'],
+ ['O que a arquivologia estuda?', 'A organização e a preservação de documentos produzidos por instituições', 'As raças de animais', 'A formação de estrelas', 'As técnicas de pintura'],
+ ['O que é a Classificação Decimal de Dewey?', 'Um sistema de organização de livros por assunto em bibliotecas', 'Uma escala de dureza de minerais', 'Um sistema de numeração de rodovias', 'Uma tabela de elementos químicos']],
+'Jornalismo e mídia': [
+ ['Qual é o objetivo central do jornalismo?', 'Informar o público com fatos apurados', 'Vender produtos por anúncios', 'Entreter apenas com ficção', 'Registrar contratos'],
+ ['O que é o lide em um texto jornalístico?', 'O parágrafo inicial, que resume o essencial da notícia', 'O título da seção', 'A legenda da foto', 'A assinatura do editor'],
+ ['O que diferencia relações públicas de propaganda?', 'Relações públicas cuidam do relacionamento e da imagem de uma organização; propaganda divulga produtos ou ideias', 'São a mesma atividade com nomes diferentes', 'Propaganda é feita apenas por governos', 'Relações públicas só atuam em rádio']],
+'Ciência da linguagem': [
+ ['Qual ciência estuda a linguagem de forma científica?', 'Linguística', 'Paleografia', 'Cartografia', 'Geomorfologia'],
+ ['O que estuda a sociolinguística?', 'A relação entre língua e sociedade, incluindo variações regionais e sociais', 'Apenas a escrita antiga', 'A anatomia das cordas vocais', 'As regras de contagem de sílabas'],
+ ['Qual linguista suíço é considerado o pai da linguística moderna?', 'Ferdinand de Saussure', 'Noam Chomsky', 'Roman Jakobson', 'Leonard Bloomfield']],
+'Letras': [
+ ['Qual língua clássica deu origem ao português?', 'Latim', 'Grego moderno', 'Árabe moderno', 'Tupi'],
+ ['O que estuda a teoria da literatura em Letras?', 'Conceitos e métodos para analisar textos literários', 'Receitas culinárias', 'Fórmulas químicas', 'Mapas rodoviários'],
+ ['O que é literatura comparada?', 'O estudo das relações entre obras, autores ou literaturas de culturas diferentes', 'A comparação de preços de livros', 'A leitura em voz alta', 'A classificação de bibliotecas']],
+'Artes cênicas e cinema': [
+ ['Quem escreve o texto de uma peça de teatro?', 'Dramaturgo', 'Cenógrafo', 'Coreógrafo', 'Maestro'],
+ ['Qual profissional cria o espaço e os elementos visuais de uma encenação?', 'Cenógrafo', 'Roteirista', 'Regente', 'Dramaturgo'],
+ ['Quem conduz atores e equipe durante a filmagem de um filme?', 'Diretor', 'Montador', 'Técnico de som', 'Figurinista']]
+
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = QUIZ;
 else root.NEXUS_QUIZ = QUIZ;
